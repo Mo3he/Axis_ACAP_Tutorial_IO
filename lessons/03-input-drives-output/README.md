@@ -71,19 +71,19 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
-At the start, the app puts the output in step with the input:
+At the start, the app puts the output in step with the input. These lines are from an AXIS P7304 with AXIS OS 11.11:
 
 ```text
-io_link[1234]: Got a VAPIX account from the camera
-io_link[1234]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
-io_link[1234]: Input 1: inactive -> output 2: inactive
+io_link[6140]: Got a VAPIX account from the camera
+io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
+io_link[6140]: Input 1: inactive -> output 2: inactive
 ```
 
-Open the door, or press the button: the light goes on, and off again when you let go.
+Open the door, or press the button: the light goes on, and off again when you let go. (Our P7304 has output 2 wired back to input 1, so we changed the input by switching output 2 from outside the app.)
 
 ```text
-io_link[1234]: Input 1: active -> output 2: active
-io_link[1234]: Input 1: inactive -> output 2: inactive
+io_link[6140]: Input 1: active -> output 2: active
+io_link[6140]: Input 1: inactive -> output 2: inactive
 ```
 
 Now try the other modes:
@@ -109,11 +109,11 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 With `invert`, the light is on until you press the button. With `pulse`, each press gives one second of light, however long you hold the button:
 
 ```text
-io_link[1234]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
-io_link[1234]: Input 1: inactive
-io_link[1234]: Output 2: inactive
-io_link[1234]: Input 1: active -> output 2: pulse of 1000 ms
-io_link[1234]: Input 1: inactive
+io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
+io_link[6140]: Input 1: inactive
+io_link[6140]: Output 2: inactive
+io_link[6140]: Input 1: active -> output 2: pulse of 1000 ms
+io_link[6140]: Input 1: inactive
 ```
 
 ## How the code works

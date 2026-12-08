@@ -96,18 +96,18 @@ On a 32-bit camera, build with `ARCH=armv7hf ./build.sh` and install the `_armv7
 
 ## What you should see
 
-Two seconds after the start, the app logs its setting and the input's state:
+Two seconds after the start, the app logs its setting and the input's state. These lines are from an AXIS P7304 with AXIS OS 11.11:
 
 ```text
-io_input[1234]: Settings: InputPort=1
-io_input[1234]: Input 1: inactive
+io_input[3861]: Settings: InputPort=1
+io_input[3861]: Input 1: inactive
 ```
 
-Press the button, or plug in the wire, and read the log again:
+Press the button, or plug in the wire, and read the log again. (On our P7304, output 2 is wired to input 1, so switching output 2 on and off changed the input.)
 
 ```text
-io_input[1234]: Input 1: active
-io_input[1234]: Input 1: inactive
+io_input[3861]: Input 1: active
+io_input[3861]: Input 1: inactive
 ```
 
 One line for each change. If your input is on another port, set `InputPort`:

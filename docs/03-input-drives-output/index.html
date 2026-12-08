@@ -122,13 +122,13 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_link</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>At the start, the app puts the output in step with the input:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[1234]: Got a VAPIX account from the camera
-io_link[1234]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
-io_link[1234]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
-<p>Open the door, or press the button: the light goes on, and off again when you let go.</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[1234]: Input 1: active -&gt; output 2: active
-io_link[1234]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
+<p>At the start, the app puts the output in step with the input. These lines are from an AXIS P7304 with AXIS OS 11.11:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Got a VAPIX account from the camera
+io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
+io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
+<p>Open the door, or press the button: the light goes on, and off again when you let go. (Our P7304 has output 2 wired back to input 1, so we changed the input by switching output 2 from outside the app.)</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Input 1: active -&gt; output 2: active
+io_link[6140]: Input 1: inactive -&gt; output 2: inactive</code></pre></div>
 <p>Now try the other modes:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_link Mode invert
 cam.sh set io_link Mode pulse</code></pre></div>
@@ -137,11 +137,11 @@ cam.sh set io_link Mode pulse</code></pre></div>
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=pulse</code></pre></div>
 </div></div><p>With <code>invert</code>, the light is on until you press the button. With <code>pulse</code>, each press gives one second of light, however long you hold the button:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[1234]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
-io_link[1234]: Input 1: inactive
-io_link[1234]: Output 2: inactive
-io_link[1234]: Input 1: active -&gt; output 2: pulse of 1000 ms
-io_link[1234]: Input 1: inactive</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
+io_link[6140]: Input 1: inactive
+io_link[6140]: Output 2: inactive
+io_link[6140]: Input 1: active -&gt; output 2: pulse of 1000 ms
+io_link[6140]: Input 1: inactive</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/03-input-drives-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, <code>port_api()</code>, <code>setPorts</code> and <code>setStateSequence</code>. What&#39;s new is small.</p>
 <h3 id="1-the-inputs-state-at-the-start"><a class="anchor" href="#1-the-inputs-state-at-the-start" aria-hidden="true">#</a>1. The input&#39;s state at the start</h3>

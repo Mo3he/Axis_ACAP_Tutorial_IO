@@ -96,10 +96,12 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
+On an AXIS P7304 with AXIS OS 11.11:
+
 ```text
-io_output[1234]: Got a VAPIX account from the camera
-io_output[1234]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
-io_output[1234]: Output 2: inactive
+io_output[4976]: Got a VAPIX account from the camera
+io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
+io_output[4976]: Output 2: inactive
 ```
 
 If your output is another port, set `OutputPort` first. Now switch it on:
@@ -124,13 +126,18 @@ The lamp turns on, the port's state on the web page changes, and the log says `O
 Then let it blink by itself: set `PulseEverySeconds` to `3`. Every three seconds the output flips for half a second:
 
 ```text
-io_output[1234]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
-io_output[1234]: Output 2: inactive
-io_output[1234]: Output 2: pulse of 500 ms
-io_output[1234]: Output 2: pulse of 500 ms
+io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
+io_output[4976]: Output 2: inactive
+io_output[4976]: Output 2: pulse of 500 ms
+io_output[4976]: Output 2: pulse of 500 ms
 ```
 
-Only one request leaves the app per pulse: the camera switches the output back by itself, on time. Set `PulseEverySeconds` back to `0` to stop. When you stop the app, it switches the output off.
+Only one request leaves the app per pulse: the camera switches the output back by itself, on time. Set `PulseEverySeconds` back to `0` to stop. When you stop the app, it switches the output off:
+
+```text
+io_output[4976]: Output 2: inactive
+io_output[4976]: Stopped
+```
 
 ## How the code works
 

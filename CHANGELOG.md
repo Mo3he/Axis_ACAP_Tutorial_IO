@@ -3,4 +3,5 @@
 ## Unreleased
 
 - Inputs and outputs lessons 1 to 3: read a digital input with the camera's input port event (`io_input`), switch an output with VAPIX from inside the app, with its own service account, libcurl and the I/O port management API (`io_output`), and let an input switch an output, following, inverted or as a pulse (`io_link`).
-- Builds for `aarch64` and `armv7hf`. Device tests are written for an AXIS P7304 with output 2 wired to input 1, and an AXIS D6310; they haven't run yet.
+- Lessons 2 and 3 ask for their VAPIX account as `io-output` and `io-link`: the camera refuses an account name with an underscore (`InvalidParameterValue`), such as the appName. Found by the device tests.
+- Builds for `aarch64` and `armv7hf`. Every lesson passed its device tests on an AXIS P7304 (ARTPEC-7, AXIS OS 11.11) with output 2 wired to input 1, and on an AXIS D6310 (AXIS OS 12). The log samples in the lessons are real lines from the P7304.
