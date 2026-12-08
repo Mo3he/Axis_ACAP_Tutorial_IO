@@ -188,6 +188,8 @@ case MODE_INVERT: {
 <details>
 <summary><code>Port 1 is not an input</code> or <code>Port 2 is not an output</code></summary><p>Check the ports&#39; directions in <strong>System -&gt; Accessories -&gt; I/O ports</strong>, and <code>InputPort</code> and <code>OutputPort</code> with <code>cam.sh&nbsp;params&nbsp;io_link</code>.</p>
 </details><details>
+<summary><code>Could not get a VAPIX account</code></summary><p>See <a href="../02-drive-output/#if-something-goes-wrong">lesson 2</a>. This app&#39;s account is <code>io-link</code>: letters, digits and dashes only.</p>
+</details><details>
 <summary>The output flickers on and off by itself</summary><p>The output is wired back to the input, so in <code>invert</code> mode each change causes the next. Use another output, or <code>follow</code>.</p>
 </details><details>
 <summary>The output sometimes does what lesson 2's settings say</summary><p>Lesson 2&#39;s app still runs. Stop it with <code>cam.sh&nbsp;stop&nbsp;io_output</code>. Rules in <strong>System -&gt; Events -&gt; Rules</strong> that switch the same output also interfere.</p>

@@ -21,6 +21,9 @@
 #include <syslog.h>
 
 #define APP_NAME "io_link"
+// The name of the app's VAPIX account. The camera only accepts letters,
+// digits and dashes here, so it can't be the appName with its underscore.
+#define VAPIX_ACCOUNT "io-link"
 #define PORT_API "http://127.0.0.12/axis-cgi/io/portmanagement.cgi"
 
 typedef enum { MODE_FOLLOW, MODE_INVERT, MODE_PULSE } Mode;
@@ -57,11 +60,12 @@ static gchar* get_vapix_credentials(void) {
     GVariant* result = g_dbus_connection_call_sync(
         bus, "com.axis.HTTPConf1", "/com/axis/HTTPConf1/VAPIXServiceAccounts1",
         "com.axis.HTTPConf1.VAPIXServiceAccounts1", "GetCredentials",
-        g_variant_new("(s)", APP_NAME), G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+        g_variant_new("(s)", VAPIX_ACCOUNT), G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
         &error);
     g_object_unref(bus);
     if (!result) {
-        syslog(LOG_ERR, "Could not get a VAPIX account: %s", error->message);
+        // Fatal: the app exits, and the camera restarts it (runMode respawn).
+        syslog(LOG_ERR, "Could not get a VAPIX account '%s': %s", VAPIX_ACCOUNT, error->message);
         g_error_free(error);
         return NULL;
     }

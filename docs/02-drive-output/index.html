@@ -57,7 +57,7 @@
 <p>There is no ACAP library for the I/O ports. An app does what any other program does: it asks the camera with <strong>VAPIX</strong>, the HTTP API that the camera&#39;s own web page uses. The output API is <strong>I/O port management</strong>, <code>io/portmanagement.cgi</code>, which takes JSON:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;setPorts&quot;,&quot;params&quot;:{&quot;ports&quot;:[{&quot;port&quot;:&quot;1&quot;,&quot;state&quot;:&quot;closed&quot;}]}}</code></pre></div>
 <p>An app can&#39;t use your login for this. Instead, the camera makes a <strong>VAPIX service account</strong> for each app that asks, with a new random password at every start, valid only on <code>127.0.0.12</code>, an address that only apps on the camera can reach. The app asks for it over <strong>D-Bus</strong>, the message bus that programs on the camera use to talk to each other:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app --D-Bus: GetCredentials--&gt; camera: &quot;a0-io_output:p4ssw0rd...&quot;
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>app --D-Bus: GetCredentials--&gt; camera: &quot;a0-io-output:p4ssw0rd...&quot;
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; relay</code></pre></div>
 <p>The app&#39;s settings:</p>
 <table>
@@ -146,9 +146,9 @@ io_output[1234]: Output 2: pulse of 500 ms</code></pre></div>
 GVariant* result = g_dbus_connection_call_sync(
     bus, &quot;com.axis.HTTPConf1&quot;, &quot;/com/axis/HTTPConf1/VAPIXServiceAccounts1&quot;,
     &quot;com.axis.HTTPConf1.VAPIXServiceAccounts1&quot;, &quot;GetCredentials&quot;,
-    g_variant_new(&quot;(s)&quot;, APP_NAME), G_VARIANT_TYPE(&quot;(s)&quot;), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+    g_variant_new(&quot;(s)&quot;, VAPIX_ACCOUNT), G_VARIANT_TYPE(&quot;(s)&quot;), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
     &amp;error);</code></pre></div>
-<p>The method takes a name for the account and answers one string, <code>user:password</code>. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on <code>127.0.0.12</code> and nowhere else.</p>
+<p>The method takes a name for the account, <code>io-output</code>, and answers one string, <code>user:password</code>. The name may only have letters, digits and dashes: the appName <code>io_output</code> would be refused for its underscore, so the app has a separate constant, <code>VAPIX_ACCOUNT</code>. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on <code>127.0.0.12</code> and nowhere else.</p>
 <h3 id="2-a-request-with-libcurl"><a class="anchor" href="#2-a-request-with-libcurl" aria-hidden="true">#</a>2. A request with libcurl</h3>
 <p><a href="https://curl.se/libcurl/" target="_blank" rel="noopener">libcurl</a> is the library behind the <code>curl</code> command, and part of the SDK. <code>setup_curl()</code> sets what is the same for every request: the address, the login with Basic authentication (fine here: the request never leaves the camera), the JSON header, a function that collects the answer, and a 5-second timeout. <code>port_api()</code> adds the body and sends it:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl_easy_setopt(app-&gt;curl, CURLOPT_POSTFIELDS, body);
@@ -190,7 +190,8 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 &lt;paste the log lines&gt;</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not get a VAPIX account</code></summary><p>The camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no <code>user</code> field: the accounts are only for apps that run as their own, dynamic user.</p>
+<summary><code>Could not get a VAPIX account</code></summary><p>If the message ends in <code>InvalidParameterValue: Invalid input parameter value</code>, the account name is refused: <code>VAPIX_ACCOUNT</code> may only have letters, digits and dashes, no underscore.</p>
+<p>Otherwise, the camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no <code>user</code> field: the accounts are only for apps that run as their own, dynamic user.</p>
 </details><details>
 <summary><code>Port 2 is not an output</code></summary><p>The port is an input, or the camera has no port 2. Set <code>OutputPort</code> to an output (<code>getPorts</code> above lists them), or, on a camera whose ports can be both, make it an output in <strong>System -&gt; Accessories -&gt; I/O ports</strong>. Then change a setting or restart the app: it checks the port when its settings change.</p>
 </details><details>

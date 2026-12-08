@@ -28,7 +28,7 @@ There is no ACAP library for the I/O ports. An app does what any other program d
 An app can't use your login for this. Instead, the camera makes a **VAPIX service account** for each app that asks, with a new random password at every start, valid only on `127.0.0.12`, an address that only apps on the camera can reach. The app asks for it over **D-Bus**, the message bus that programs on the camera use to talk to each other:
 
 ```text
-app --D-Bus: GetCredentials--> camera: "a0-io_output:p4ssw0rd..."
+app --D-Bus: GetCredentials--> camera: "a0-io-output:p4ssw0rd..."
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--> camera --> relay
 ```
 
@@ -155,11 +155,11 @@ GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, &error);
 GVariant* result = g_dbus_connection_call_sync(
     bus, "com.axis.HTTPConf1", "/com/axis/HTTPConf1/VAPIXServiceAccounts1",
     "com.axis.HTTPConf1.VAPIXServiceAccounts1", "GetCredentials",
-    g_variant_new("(s)", APP_NAME), G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+    g_variant_new("(s)", VAPIX_ACCOUNT), G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
     &error);
 ```
 
-The method takes a name for the account and answers one string, `user:password`. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on `127.0.0.12` and nowhere else.
+The method takes a name for the account, `io-output`, and answers one string, `user:password`. The name may only have letters, digits and dashes: the appName `io_output` would be refused for its underscore, so the app has a separate constant, `VAPIX_ACCOUNT`. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on `127.0.0.12` and nowhere else.
 
 ### 2. A request with libcurl
 
@@ -239,7 +239,9 @@ The app logs "VAPIX refused setStateSequence". Here is the log:
 <details>
 <summary><code>Could not get a VAPIX account</code></summary>
 
-The camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no `user` field: the accounts are only for apps that run as their own, dynamic user.
+If the message ends in `InvalidParameterValue: Invalid input parameter value`, the account name is refused: `VAPIX_ACCOUNT` may only have letters, digits and dashes, no underscore.
+
+Otherwise, the camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no `user` field: the accounts are only for apps that run as their own, dynamic user.
 
 </details>
 

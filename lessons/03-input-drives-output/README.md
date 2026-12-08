@@ -204,6 +204,13 @@ Check the ports' directions in **System -> Accessories -> I/O ports**, and `Inpu
 </details>
 
 <details>
+<summary><code>Could not get a VAPIX account</code></summary>
+
+See [lesson 2](../02-drive-output/README.md#if-something-goes-wrong). This app's account is `io-link`: letters, digits and dashes only.
+
+</details>
+
+<details>
 <summary>The output flickers on and off by itself</summary>
 
 The output is wired back to the input, so in `invert` mode each change causes the next. Use another output, or `follow`.
