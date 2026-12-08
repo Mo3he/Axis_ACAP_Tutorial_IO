@@ -1,0 +1,13 @@
+{
+  "repo": "Mo3he/Axis_ACAP_Tutorial_IO",
+  "hub": {
+    "repo": "Mo3he/Axis_ACAP_Tutorials"
+  },
+  "title": "Inputs and outputs on Axis cameras | Learn ACAP",
+  "shortTitle": "I/O",
+  "kicker": "Learn ACAP · Inputs and outputs track",
+  "heroTitle": "Read inputs and <span>switch outputs</span>",
+  "description": "Read a door contact or a button on the camera's digital input, switch a relay on its output, and connect the two with your own logic. Every lesson is a small app in C.",
+  "startButton": "Start lesson 1: read an input",
+  "lessonsHeading": "Lessons"
+}

@@ -1,0 +1,65 @@
+# Contributing
+
+Corrections, clearer explanations and new lessons for the Inputs and outputs track are all welcome. Lessons that apply to every ACAP belong in the [Foundations repository](https://github.com/Mo3he/Axis_ACAP_Tutorials) instead. If a step didn't work for you, an issue with your camera model, AXIS OS version, operating system and runtime (Docker or Podman) helps the most.
+
+## Lesson layout
+
+Every lesson is a folder under `lessons/` named `NN-short-name`:
+
+```text
+lessons/04-example/
+├── README.md     the lesson text, with front matter (title, summary, time, needs, code)
+├── build.sh      copied unchanged from another lesson
+├── Dockerfile    builds the app from this folder (see an existing lesson)
+├── app/          manifest.json, LICENSE, Makefile, C code
+└── images/       WebP images only
+```
+
+Every lesson must build from its own folder, so it can be copied out as a starting point. `build-all.sh` fails if a lesson's `build.sh` differs from the others.
+
+Each README follows the same sections, in this order: *What you'll learn*, *The idea*, *Build, install and run*, *What you should see*, *How the code works*, *Try it yourself*, *Build it with AI*, *If something goes wrong*, *Axis's examples* (links to Axis's own example code for the same API, where there is one), *Next*. Show real log output from a camera, not invented output.
+
+*Build it with AI* has three prompts for an AI assistant (understand, change, and when it goes wrong) and what to check in the result. Test the *change* prompt for real: run it with GitHub Copilot in agent mode in a fresh copy of the repository, build the result, run it on a camera, and write down what you saw, including the assistant's mistakes. The *change* prompt names the lesson folder and ends with "Then build the lesson with ./build.sh and fix any errors."
+
+`AGENTS.md` tells AI assistants how this repository works. The Foundations repository has the shared part; keep the track repositories' copies in step with it. `.vscode/` and `tools/sdk-headers.sh` are the same in every repository.
+
+## Writing style
+
+- Short sentences, active voice, second person ("you").
+- American spelling, sentence-case headings, no em dashes.
+- `AXIS OS` for the operating system, `->` for menu paths (**System -> Events**).
+- Every code block has a language. Explain each new API the first time it appears.
+- Callouts use GitHub syntax (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`, `> [!IMPORTANT]`).
+- OS or runtime specific steps go in tabs: `<!-- tabs:os -->`, then a `### Windows` / `### macOS` / `### Linux` heading per tab, then `<!-- /tabs -->`.
+- Folder layouts use a fenced block with the language `tree`: the usual box-drawing tree, four characters per level, names ending in `/` are folders, and a description after two or more spaces. Start a description with `(built)` for output the build creates. The site draws it with icons; GitHub shows the text.
+- Diagrams, including who-talks-to-whom flows, are SVG boxes and arrows (see *Images*), never sequence charts.
+- When a lesson uses a helper script (`build.sh`, `cam.sh`, `train.sh`), explain what it does and how, and show the commands to do the same without it.
+
+## App conventions
+
+- `appName` is `io_<name>` in this repository; `friendlyName` is `IO <lesson> <Name>` and uses letters, digits, spaces, `-` and `_` only (a colon or a slash breaks the package file name).
+- Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `11.11` to `13`.
+- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
+- Apps never listen on a network interface.
+- Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
+- Settings number ports from 1, as the camera's web page does; the event and the API count from 0.
+- VAPIX calls go to `127.0.0.12` with the app's own service account from D-Bus, never with a password from a setting or a file. List the D-Bus method under `resources.dbus.requiredMethods`.
+- Read an output's `normalState` before switching it; never change a port's direction or normal state from an app; switch outputs off when the app stops.
+- Build JSON with Jansson, never with `printf`.
+
+## Images
+
+Diagrams are drawn as SVG (`images/name.svg`) and linked in the Markdown as `images/name.webp`: the site embeds the SVG so it follows the light and dark theme, and `npm run site` renders the WebP copy that GitHub shows. All other images are **WebP only**, cropped to what matters, and never show people, live video or anything private, such as serial numbers. Screenshots of web pages are taken with Playwright and written as WebP directly.
+
+## Before you open a pull request
+
+```sh
+./build-all.sh        # every lesson builds, both architectures
+npm run site          # regenerate docs/ and commit it with your change
+```
+
+Install and run the lessons you changed on a camera with I/O ports, check the ports in **System -> Accessories -> I/O ports**, and update `CHANGELOG.md`. `tools/devtest.sh` runs every lesson on real cameras and checks its log.
+
+## Adding a track
+
+Tracks are listed in the [Foundations repository](https://github.com/Mo3he/Axis_ACAP_Tutorials/blob/main/CONTRIBUTING.md#adding-a-track).

@@ -1,0 +1,282 @@
+---
+title: Switch an output
+summary: Switch a relay from your app with VAPIX, the camera's own HTTP API, called from inside the app with an account the camera gives it. Then let the camera run timed pulses by itself.
+time: 45 minutes
+needs: Lesson 1, a camera with an output port
+code: yes
+---
+
+# Lesson 2: Switch an output
+
+## What you'll learn
+
+- What an **output port** is, and how its active state follows from its normal state
+- How an app calls **VAPIX**, the camera's HTTP API, from inside the camera, with its own **service account** from D-Bus
+- How to send JSON requests with **libcurl** and read the answers with **Jansson**
+- How `setStateSequence` lets the camera run a timed **pulse** by itself
+
+## The idea
+
+An **output** is the other direction: a switch the camera controls. Often it's a small relay, or a transistor that drives one, which turns a lamp, a door lock or a siren on and off. Like an input, it has an **open** and a **closed** circuit state, and a **normal state**: the state while the output is off. Switching it to the other state makes it **active**.
+
+There is no ACAP library for the I/O ports. An app does what any other program does: it asks the camera with **VAPIX**, the HTTP API that the camera's own web page uses. The output API is **I/O port management**, `io/portmanagement.cgi`, which takes JSON:
+
+```json
+{"apiVersion":"1.0","method":"setPorts","params":{"ports":[{"port":"1","state":"closed"}]}}
+```
+
+An app can't use your login for this. Instead, the camera makes a **VAPIX service account** for each app that asks, with a new random password at every start, valid only on `127.0.0.12`, an address that only apps on the camera can reach. The app asks for it over **D-Bus**, the message bus that programs on the camera use to talk to each other:
+
+```text
+app --D-Bus: GetCredentials--> camera: "a0-io_output:p4ssw0rd..."
+app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--> camera --> relay
+```
+
+The app's settings:
+
+| Setting | Default | Means |
+| --- | --- | --- |
+| `OutputPort` | `2` | The output to switch, numbered from 1 as on the web page |
+| `Active` | `no` | `yes` switches the output on |
+| `PulseEverySeconds` | `0` | `0` is off; otherwise, flip the output for `PulseMs` that often |
+| `PulseMs` | `500` | How long a pulse lasts, in milliseconds |
+
+## 1. Set up the output port
+
+Connect something you can see to the output: a small lamp or an LED with its own power supply, through the output's pins (the installation guide shows how; an output switches small loads only, so use a relay for anything bigger). Or connect nothing, and watch the port's state on the web page.
+
+<!-- tabs:install -->
+### Web interface
+
+1. Go to **System -> Accessories -> I/O ports**.
+2. Find the output, often **Port 2**. On cameras whose ports can be inputs or outputs, set its direction to **Output**.
+3. Set **Normal state** to the state that means "off" for what you connected, usually **Open circuit**.
+4. Click the port's switch: the lamp turns on. Click it again to turn it off.
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
+  "http://$CAM/axis-cgi/io/portmanagement.cgi" \
+  -d '{"apiVersion":"1.0","method":"getPorts"}'
+```
+
+Find the port with `"direction": "output"`. Port 2 on the web page is `"port": "1"` here.
+<!-- /tabs -->
+
+> [!WARNING]
+> An output can switch real equipment. Check what is connected before you run the app, and don't use a door lock or a siren while you learn.
+
+## 2. Build, install and run
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
+./build.sh
+cam.sh install build/IO_2_Output_1_0_0_aarch64.eap
+cam.sh start io_output
+cam.sh logs io_output
+```
+
+### curl
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_2_Output_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=io_output"
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i io_output
+```
+<!-- /tabs -->
+
+## What you should see
+
+```text
+io_output[1234]: Got a VAPIX account from the camera
+io_output[1234]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
+io_output[1234]: Output 2: inactive
+```
+
+If your output is another port, set `OutputPort` first. Now switch it on:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh set io_output Active yes
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.io_output.Active=yes
+```
+<!-- /tabs -->
+
+The lamp turns on, the port's state on the web page changes, and the log says `Output 2: active`. Set `Active` back to `no` to turn it off.
+
+Then let it blink by itself: set `PulseEverySeconds` to `3`. Every three seconds the output flips for half a second:
+
+```text
+io_output[1234]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
+io_output[1234]: Output 2: inactive
+io_output[1234]: Output 2: pulse of 500 ms
+io_output[1234]: Output 2: pulse of 500 ms
+```
+
+Only one request leaves the app per pulse: the camera switches the output back by itself, on time. Set `PulseEverySeconds` back to `0` to stop. When you stop the app, it switches the output off.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c).
+
+### 1. Ask for a VAPIX account
+
+The manifest lists the one D-Bus method the app may call:
+
+```json
+"resources": {
+  "dbus": {
+    "requiredMethods": ["com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"]
+  }
+}
+```
+
+The app calls it with GIO, GLib's library for D-Bus and more:
+
+```c
+GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, NULL, &error);
+GVariant* result = g_dbus_connection_call_sync(
+    bus, "com.axis.HTTPConf1", "/com/axis/HTTPConf1/VAPIXServiceAccounts1",
+    "com.axis.HTTPConf1.VAPIXServiceAccounts1", "GetCredentials",
+    g_variant_new("(s)", APP_NAME), G_VARIANT_TYPE("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+    &error);
+```
+
+The method takes a name for the account and answers one string, `user:password`. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on `127.0.0.12` and nowhere else.
+
+### 2. A request with libcurl
+
+[libcurl](https://curl.se/libcurl/) is the library behind the `curl` command, and part of the SDK. `setup_curl()` sets what is the same for every request: the address, the login with Basic authentication (fine here: the request never leaves the camera), the JSON header, a function that collects the answer, and a 5-second timeout. `port_api()` adds the body and sends it:
+
+```c
+curl_easy_setopt(app->curl, CURLOPT_POSTFIELDS, body);
+curl_easy_perform(app->curl);
+```
+
+The request runs on the main loop and waits for the answer. That's fine for a request to the camera itself, which answers in milliseconds; the timeout makes sure a stuck request can't stop the app for long.
+
+### 3. JSON in and out
+
+The requests are built with Jansson's `json_pack()`, which takes a template: `{s:s}` is an object with a string key and a string value, `[...]` an array:
+
+```c
+json_pack("{s:s, s:s, s:{s:[{s:s, s:s}]}}", "apiVersion", "1.0", "method", "setPorts",
+          "params", "ports", "port", id, "state", active ? app->on_state : app->off_state)
+```
+
+The API answers HTTP 200 even when it refuses a request: then the answer has an `error` with a message and a code, which the app logs. Otherwise it returns the answer's `data`.
+
+### 4. Which state is active?
+
+`state` in the API is the circuit, `open` or `closed`, not on or off. `find_output()` asks `getPorts` for the port's `normalState`: active is the other one. It also checks that the port is an output. The app never changes a port's direction or normal state: that depends on the wiring, and is yours to set on the web page.
+
+The API counts ports from 0, as strings: `port_id()` turns the setting's 2 into `"1"`.
+
+### 5. A pulse the camera runs
+
+```c
+json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0",
+          "method", "setStateSequence", "params", "port", id, "sequence",
+          "state", flipped, "time", app->pulse_ms, "state", now, "time", 0)
+```
+
+`setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep `PulseMs` shorter than `PulseEverySeconds`.
+
+## Try it yourself
+
+1. **Double blink.** Make each pulse two short flashes: a sequence of four states.
+2. **Watch the output.** Subscribe to the output's own event, as in lesson 1: topic `tns1:Device/tnsaxis:IO/tnsaxis:OutputPort`, same `port` and `state`. Log its changes, and switch the output from the web page.
+3. **Only by day.** Read the camera's time with `g_date_time_new_now_local()`, and pulse only between 8:00 and 18:00.
+4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the action **Toggle I/O** that turns the output on while your Switch from Foundations lesson 3 is on.
+
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+How does lessons/02-drive-output/app/main.c get permission to call VAPIX, and why does it read the port's normalState before it switches the output?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/02-drive-output, make each pulse two short flashes instead of one: flipped for PulseMs, back for PulseMs, flipped for PulseMs, then back for good. Keep using setStateSequence. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The sequence ends with the output's current state and time 0, so the camera leaves it there.
+- The request is still built with `json_pack()`, not with `printf`.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The app logs "VAPIX refused setStateSequence". Here is the log:
+<paste the log lines>
+```
+
+## If something goes wrong
+
+<details>
+<summary><code>Could not get a VAPIX account</code></summary>
+
+The camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no `user` field: the accounts are only for apps that run as their own, dynamic user.
+
+</details>
+
+<details>
+<summary><code>Port 2 is not an output</code></summary>
+
+The port is an input, or the camera has no port 2. Set `OutputPort` to an output (`getPorts` above lists them), or, on a camera whose ports can be both, make it an output in **System -> Accessories -> I/O ports**. Then change a setting or restart the app: it checks the port when its settings change.
+
+</details>
+
+<details>
+<summary><code>VAPIX request failed: Couldn't connect to server</code> or <code>Timeout was reached</code></summary>
+
+The app can't reach `127.0.0.12`. If the camera uses a proxy (**System -> Network -> Global proxies**), add `127.0.0.12` to its **No proxy** list.
+
+</details>
+
+<details>
+<summary>The log says <code>active</code>, but the lamp stays off</summary>
+
+Check the wiring and the lamp's own power supply, and the port's state on the web page. If the lamp is on while the log says `inactive`, the port's **Normal state** is the wrong way round.
+
+</details>
+
+<details>
+<summary><code>VAPIX refused setStateSequence</code></summary>
+
+A pulse was asked for while the last one still ran. Make `PulseMs` shorter than `PulseEverySeconds`.
+
+</details>
+
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`vapix`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vapix): a VAPIX service account from D-Bus, and a request with libcurl and Jansson.
+
+## Next
+
+The app can read an input and switch an output. In [lesson 3](../03-input-drives-output/README.md) it does both, with logic in between.
