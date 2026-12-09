@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
 - Inputs and outputs lessons 1 to 3: read a digital input with the camera's input port event (`io_input`), switch an output with VAPIX from inside the app, with its own service account, libcurl and the I/O port management API (`io_output`), and let an input switch an output, following, inverted or as a pulse (`io_link`).
 - Lessons 2 and 3 ask for their VAPIX account as `io-output` and `io-link`: the camera refuses an account name with an underscore (`InvalidParameterValue`), such as the appName. Found by the device tests.
