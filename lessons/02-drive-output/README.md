@@ -1,7 +1,7 @@
 ---
 title: Switch an output
 summary: Switch a relay from your app with VAPIX, the camera's own HTTP API, called from inside the app with an account the camera gives it. Then let the camera run timed pulses by itself.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 1, a camera with an output port
 code: yes
 ---
@@ -31,6 +31,8 @@ An app can't use your login for this. Instead, the camera makes a **VAPIX servic
 app --D-Bus: GetCredentials--> camera: "a0-io-output:p4ssw0rd..."
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--> camera --> relay
 ```
+
+![Your app, io_output, first asks the camera over D-Bus for its own VAPIX service account, io-output. Then it sends a setPorts request with that account to the I/O port management API, portmanagement.cgi on 127.0.0.12. The camera switches output port 2, which is wired to a light or relay.](images/how-it-works.webp)
 
 The app's settings:
 

@@ -1,7 +1,7 @@
 ---
 title: An input switches an output
 summary: The classic "door contact turns on the light", with your own logic in between. Follow the input, invert it, or send a timed pulse each time it becomes active.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lessons 1 and 2, a camera with an input and an output
 code: yes
 ---
@@ -24,9 +24,7 @@ A door contact on the input, a light on the output: when the door opens, the lig
 | `invert` | Is active while the input is *not* active: a "door closed" lamp |
 | `pulse` | Is active for `PulseMs` each time the input becomes active: a buzzer that beeps once per visitor |
 
-```text
-door contact -> input port -> event -> app: follow, invert or pulse -> VAPIX -> output port -> light
-```
+![A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.](images/how-it-works.webp)
 
 > [!TIP]
 > The camera can do the simple cases without any code: in **System -> Events -> Rules**, a rule with the condition **Digital input** and the action **Toggle I/O while the rule is active** is the `follow` mode. An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera's analytics also see a person, or with a count kept between events. That's what the [solution builder](https://axis.mohome.net/Axis_ACAP_Tutorials/builder/) starts from: an input or an analytics result on one side, an output on the other, and your logic in between.

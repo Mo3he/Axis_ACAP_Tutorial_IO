@@ -1,7 +1,7 @@
 ---
 title: Read an input
 summary: Subscribe to the camera's input port event, and log when a door contact or a button becomes active. Set up the port on the camera's web page first.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Foundations lessons 0 to 3, a camera with a digital input
 code: yes
 ---
@@ -23,9 +23,7 @@ Which of the two means "something happened" depends on what you wire up: a door 
 
 The camera already watches its inputs, and sends an event whenever one changes: the **Digital input port** event in the rule editor. In Foundations lesson 3 your app *sent* events; here it **subscribes**, and the camera calls the app whenever the event happens. That's all there is to reading an input:
 
-```text
-door contact -> input port -> camera: "Digital input port" event -> your app
-```
+![A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.](images/how-it-works.webp)
 
 The app has one setting, `InputPort`, the input to watch, numbered from 1 as on the web page, and logs its state: `Input 1: active` or `Input 1: inactive`.
 
