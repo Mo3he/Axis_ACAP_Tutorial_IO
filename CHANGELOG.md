@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lesson 2 has a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
+
 ## 1.0.0
 
 - Inputs and outputs lessons 1 to 3: read a digital input with the camera's input port event (`io_input`), switch an output with VAPIX from inside the app, with its own service account, libcurl and the I/O port management API (`io_output`), and let an input switch an output, following, inverted or as a pulse (`io_link`).

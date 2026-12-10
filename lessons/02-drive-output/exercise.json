@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "file": "app/manifest.json",
+      "cut": ",\n  \"resources\": {\n    \"dbus\": {\n      \"requiredMethods\": [\"com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials\"]\n    }\n  }",
+      "todo": "After acapPackageConf, add resources.dbus.requiredMethods with the one D-Bus method the app may call: com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials.",
+      "hint": "resources sits next to acapPackageConf, at the top level. requiredMethods is a list of strings."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    GVariant* result = g_dbus_connection_call_sync(\n        bus, \"com.axis.HTTPConf1\", \"/com/axis/HTTPConf1/VAPIXServiceAccounts1\",\n        \"com.axis.HTTPConf1.VAPIXServiceAccounts1\", \"GetCredentials\",\n        g_variant_new(\"(s)\", VAPIX_ACCOUNT), G_VARIANT_TYPE(\"(s)\"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,\n        &error);\n",
+      "keep": "    GVariant* result = NULL;\n    error            = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, \"TODO 2 is still open\");\n",
+      "todo": "Call GetCredentials with g_dbus_connection_call_sync(): service com.axis.HTTPConf1, object /com/axis/HTTPConf1/VAPIXServiceAccounts1, interface com.axis.HTTPConf1.VAPIXServiceAccounts1, with the account name VAPIX_ACCOUNT as a (s) tuple, and a (s) reply. Then delete the line under this TODO.",
+      "hint": "g_variant_new(\"(s)\", VAPIX_ACCOUNT) makes the argument and G_VARIANT_TYPE(\"(s)\") says what the reply holds. Use G_DBUS_CALL_FLAGS_NONE, -1 for the default timeout, NULL for no cancellable, and &error."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "        curl_easy_setopt(app->curl, CURLOPT_USERPWD, app->credentials) != CURLE_OK ||\n        curl_easy_setopt(app->curl, CURLOPT_HTTPAUTH, (long)CURLAUTH_BASIC) != CURLE_OK ||\n",
+      "todo": "Log in with the app's account: CURLOPT_USERPWD with app->credentials, and basic authentication, each checked like the options around them.",
+      "hint": "CURLOPT_HTTPAUTH takes a long: (long)CURLAUTH_BASIC. app->credentials is already \"user:password\", the form CURLOPT_USERPWD wants."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "        } else if (error) {\n            syslog(LOG_ERR, \"VAPIX refused %s: %s (code %d)\",\n                   json_string_value(json_object_get(reply, \"method\")),\n                   json_string_value(json_object_get(error, \"message\")),\n                   (int)json_integer_value(json_object_get(error, \"code\")));\n",
+      "todo": "The API answers 200 even when it refuses. When the reply has an \"error\", log the reply's method and the error's message and code, and return no data.",
+      "hint": "Read them with json_object_get(), then json_string_value() or json_integer_value(). It is one more else if, between \"not JSON\" and the else that takes \"data\"."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "            gboolean normal_closed = g_strcmp0(normal, \"closed\") == 0;\n            app->off_state         = normal_closed ? \"closed\" : \"open\";\n            app->on_state          = normal_closed ? \"open\" : \"closed\";\n",
+      "todo": "Active is the opposite of the port's normal state: set app->off_state to the normal state (\"closed\" or \"open\"), and app->on_state to the other one.",
+      "hint": "normal is the port's normalState from getPorts. Store string literals: the pointers must stay valid after data is freed."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "        app, json_pack(\"{s:s, s:s, s:{s:[{s:s, s:s}]}}\", \"apiVersion\", \"1.0\", \"method\", \"setPorts\",\n                               \"params\", \"ports\", \"port\", id, \"state\",\n                               active ? app->on_state : app->off_state));\n",
+      "keep": "        app, NULL);\n",
+      "todo": "Build the setPorts request with json_pack(): apiVersion \"1.0\", method \"setPorts\", and params with ports, a list of one object: port id and state, on_state when active, else off_state.",
+      "hint": "getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings."
+    }
+  ]
+}

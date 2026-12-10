@@ -215,6 +215,70 @@ json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0"
 3. **Only by day.** Read the camera's time with `g_date_time_new_now_local()`, and pulse only between 8:00 and 18:00.
 4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the action **Toggle I/O** that turns the output on while your Switch from Foundations lesson 3 is on.
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/manifest.json`: After acapPackageConf, add resources.dbus.requiredMethods with the one D-Bus method the app may call: com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials.
+
+   <details><summary>Hint</summary>
+
+   resources sits next to acapPackageConf, at the top level. requiredMethods is a list of strings.
+
+   </details>
+
+2. `app/main.c`: Call GetCredentials with g_dbus_connection_call_sync(): service com.axis.HTTPConf1, object /com/axis/HTTPConf1/VAPIXServiceAccounts1, interface com.axis.HTTPConf1.VAPIXServiceAccounts1, with the account name VAPIX_ACCOUNT as a (s) tuple, and a (s) reply. Then delete the line under this TODO.
+
+   <details><summary>Hint</summary>
+
+   g_variant_new("(s)", VAPIX_ACCOUNT) makes the argument and G_VARIANT_TYPE("(s)") says what the reply holds. Use G_DBUS_CALL_FLAGS_NONE, -1 for the default timeout, NULL for no cancellable, and &error.
+
+   </details>
+
+3. `app/main.c`: Log in with the app's account: CURLOPT_USERPWD with app->credentials, and basic authentication, each checked like the options around them.
+
+   <details><summary>Hint</summary>
+
+   CURLOPT_HTTPAUTH takes a long: (long)CURLAUTH_BASIC. app->credentials is already "user:password", the form CURLOPT_USERPWD wants.
+
+   </details>
+
+4. `app/main.c`: The API answers 200 even when it refuses. When the reply has an "error", log the reply's method and the error's message and code, and return no data.
+
+   <details><summary>Hint</summary>
+
+   Read them with json_object_get(), then json_string_value() or json_integer_value(). It is one more else if, between "not JSON" and the else that takes "data".
+
+   </details>
+
+5. `app/main.c`: Active is the opposite of the port's normal state: set app->off_state to the normal state ("closed" or "open"), and app->on_state to the other one.
+
+   <details><summary>Hint</summary>
+
+   normal is the port's normalState from getPorts. Store string literals: the pointers must stay valid after data is freed.
+
+   </details>
+
+6. `app/main.c`: Build the setPorts request with json_pack(): apiVersion "1.0", method "setPorts", and params with ports, a list of one object: port id and state, on_state when active, else off_state.
+
+   <details><summary>Hint</summary>
+
+   getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings.
+
+   </details>
+
+
+<!-- /exercise-steps -->
+
+With the TODOs open, the exercise builds, with warnings such as `unused variable 'normal'` that point at them. The app starts, logs `Could not get a VAPIX account 'io-output': TODO 2 is still open` and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
