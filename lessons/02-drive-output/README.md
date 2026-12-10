@@ -274,7 +274,6 @@ cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 With the TODOs open, the exercise builds, with warnings such as `unused variable 'normal'` that point at them. The app starts, logs `Could not get a VAPIX account 'io-output': TODO 2 is still open` and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
