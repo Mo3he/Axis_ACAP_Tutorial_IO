@@ -104,19 +104,19 @@ for spec in "${CAMS[@]}"; do
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		io_input)
-			check "reads its input" log_has io_input "Input 1: "
+			check 'reads its input' log_has io_input 'Input 1: '
 			;;
 		io_output)
-			check "gets a VAPIX account" log_has io_output "Got a VAPIX account"
-			check "switches its output" log_has io_output "Output 2: inactive"
+			check 'gets a VAPIX account' log_has io_output 'Got a VAPIX account'
+			check 'switches its output' log_has io_output 'Output 2: inactive'
 			;;
 		io_link)
-			check "gets a VAPIX account" log_has io_link "Got a VAPIX account"
-			check "reads its settings" log_has io_link "Settings: InputPort=1 OutputPort=2"
+			check 'gets a VAPIX account' log_has io_link 'Got a VAPIX account'
+			check 'reads its settings' log_has io_link 'Settings: InputPort=1 OutputPort=2'
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
