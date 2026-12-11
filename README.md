@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials for the digital inputs and outputs of Axis cameras with [ACAP](https://developer.axis.com/acap/): read a door contact or a button, switch a relay, and connect the two with your own logic. Every lesson is a small app in C.
+Hands-on tutorials for the digital inputs and outputs of Axis devices with [ACAP](https://developer.axis.com/acap/): read a door contact or a button, switch a relay, and connect the two with your own logic. Every lesson is a small app in C.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/)**
 
@@ -30,7 +30,7 @@ This is the Inputs and outputs track of the [ACAP tutorials](https://github.com/
 | | |
 | --- | --- |
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
-| Devices | Any Axis camera or I/O device with a digital input (lessons 1 and 3) and an output (lessons 2 and 3). The camera's datasheet lists them under *I/O* or *Connectors*. |
+| Devices | Any Axis device with a digital input (lessons 1 and 3) and an output (lessons 2 and 3). The device's datasheet lists them under *I/O* or *Connectors*. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). |
 | Tested on | AXIS P7304 (ARTPEC-7, `armv7hf`) with AXIS OS 11.11, with output 2 wired to input 1, and AXIS D6310 with AXIS OS 12: every lesson passed its device tests. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |

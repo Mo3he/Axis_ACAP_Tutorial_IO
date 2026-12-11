@@ -14,7 +14,7 @@ Three small apps for the camera's digital inputs and outputs:
 
 Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events.
 
-You need an Axis camera or I/O device with AXIS OS 11.11 up to 13 and I/O ports: a digital input for lessons 1 and 3, an output for lessons 2 and 3. Many cameras have one input and one output on a small terminal block; the datasheet lists them under *I/O* or *Connectors*. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use `https://` and `-k` in the `curl` commands, as [Foundations lesson 0](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) explains.
+You need an Axis device with AXIS OS 11.11 up to 13 and I/O ports: a digital input for lessons 1 and 3, an output for lessons 2 and 3. Many cameras have one input and one output on a small terminal block; the datasheet lists them under *I/O* or *Connectors*. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use `https://` and `-k` in the `curl` commands, as [Foundations lesson 0](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) explains.
 
 For the input, a switch or a piece of wire is enough. For the output, a small lamp or an LED with its own power supply, or just the port's state on the camera's web page.
 
