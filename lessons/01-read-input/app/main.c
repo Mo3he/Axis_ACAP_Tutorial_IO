@@ -5,7 +5,8 @@
 //   Input 1: active
 //   Input 1: inactive
 //
-// The event is the one the rule editor calls "Digital input port":
+// The event is the one the camera calls "Digital input port" (in the rule
+// editor: I/O -> Digital input is active):
 //
 //   topic   tns1:Device / tnsaxis:IO / tnsaxis:Port
 //   port    which input, counted from 0: the web interface's Input 1 is port 0

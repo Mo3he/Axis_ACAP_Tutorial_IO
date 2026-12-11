@@ -21,7 +21,7 @@ A **digital input** is a pair of pins on the camera that it watches: a door cont
 
 Which of the two means "something happened" depends on what you wire up: a door contact may close when the door opens, or open. So each port has a **normal state**, the circuit state when nothing happens. When the circuit leaves its normal state, the input is **active**. Apps and rules only see active and inactive, so they work the same with either kind of contact.
 
-The camera already watches its inputs, and sends an event whenever one changes: the **Digital input port** event in the rule editor. In Foundations lesson 3 your app *sent* events; here it **subscribes**, and the camera calls the app whenever the event happens. That's all there is to reading an input:
+The camera already watches its inputs, and sends an event whenever one changes: the **Digital input port** event. In the rule editor it's the condition **I/O -> Digital input is active**. In Foundations lesson 3 your app *sent* events; here it **subscribes**, and the camera calls the app whenever the event happens. That's all there is to reading an input:
 
 ![A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.](images/how-it-works.webp)
 
@@ -187,7 +187,7 @@ The input event is **stateful**, like the Switch in Foundations lesson 3: the ca
 1. **Time it.** Log how long the input was active, when it becomes inactive. `g_get_monotonic_time()` gives microseconds.
 2. **Count presses.** Keep a counter of how often the input became active, and log it with each change.
 3. **Every input.** Log every port's changes, not just `InputPort`'s. Which `port` numbers does your camera send?
-4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the condition **I/O -> Digital input** that shows text on the video while the input is active. That's the no-code way; your app sees the same event.
+4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the condition **I/O -> Digital input is active** that shows text on the video while the input is active. That's the no-code way; your app sees the same event.
 
 ## Build it with AI
 
