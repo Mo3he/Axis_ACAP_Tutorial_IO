@@ -162,8 +162,8 @@ The answer is long XML. Under `<tnsaxis:IO>`, the `<Port>` element is this event
 ### 2. Read the event
 
 ```c
-ax_event_key_value_set_get_integer(set, "port", NULL, &port, &error) &&
-ax_event_key_value_set_get_boolean(set, "state", NULL, &active, &error)
+if (!ax_event_key_value_set_get_integer(set, "port", NULL, &port, &error) ||
+    !ax_event_key_value_set_get_boolean(set, "state", NULL, &active, &error)) {
 ```
 
 The callback gets the event, takes `port` and `state` out of it, and frees it with `ax_event_free()`: the event belongs to the callback. axevent calls it on the app's main loop, so it may use the app's data directly.
@@ -191,7 +191,7 @@ The input event is **stateful**, like the Switch in Foundations lesson 3: the ca
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

@@ -40,7 +40,7 @@ The app's settings:
 | --- | --- | --- |
 | `OutputPort` | `2` | The output to switch, numbered from 1 as on the web page |
 | `Active` | `no` | `yes` switches the output on |
-| `PulseEverySeconds` | `0` | `0` is off; otherwise, flip the output for `PulseMs` that often |
+| `PulseEverySeconds` | `0` | `0` is off; otherwise, every `PulseEverySeconds` seconds, flip the output for `PulseMs` |
 | `PulseMs` | `500` | How long a pulse lasts, in milliseconds |
 
 ## 1. Set up the output port
@@ -206,14 +206,14 @@ json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0"
           "state", flipped, "time", app->pulse_ms, "state", now, "time", 0)
 ```
 
-`setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep `PulseMs` shorter than `PulseEverySeconds`.
+`setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.
 
 ## Try it yourself
 
 1. **Double blink.** Make each pulse two short flashes: a sequence of four states.
 2. **Watch the output.** Subscribe to the output's own event, as in lesson 1: topic `tns1:Device/tnsaxis:IO/tnsaxis:OutputPort`, same `port` and `state`. Log its changes, and switch the output from the web page.
 3. **Only by day.** Read the camera's time with `g_date_time_new_now_local()`, and pulse only between 8:00 and 18:00.
-4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the action **Toggle I/O** that turns the output on while your Switch from Foundations lesson 3 is on.
+4. **A rule instead.** In **System -> Events -> Rules**, make a rule with the action **Toggle I/O while the rule is active** that turns the output on while your Switch from Foundations lesson 3 is on.
 
 ## Build it yourself
 
@@ -280,7 +280,7 @@ With the TODOs open, the exercise builds, with warnings such as `unused variable
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -318,7 +318,7 @@ Otherwise, the camera has no VAPIX service accounts: they came with AXIS OS 11.9
 </details>
 
 <details>
-<summary><code>Port 2 is not an output</code></summary>
+<summary><code>Port 2 is not an output</code> or <code>The camera has no I/O port 2</code></summary>
 
 The port is an input, or the camera has no port 2. Set `OutputPort` to an output (`getPorts` above lists them), or, on a camera whose ports can be both, make it an output in **System -> Accessories -> I/O ports**. Then change a setting or restart the app: it checks the port when its settings change.
 
@@ -341,7 +341,7 @@ Check the wiring and the lamp's own power supply, and the port's state on the we
 <details>
 <summary><code>VAPIX refused setStateSequence</code></summary>
 
-A pulse was asked for while the last one still ran. Make `PulseMs` shorter than `PulseEverySeconds`.
+A pulse was asked for while the last one still ran. Make each pulse, `PulseMs`, shorter than the time between pulses, `PulseEverySeconds`.
 
 </details>
 

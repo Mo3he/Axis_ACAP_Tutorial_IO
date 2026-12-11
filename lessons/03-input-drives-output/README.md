@@ -159,14 +159,14 @@ When the app stops, or `OutputPort` changes, it switches the old output off firs
 
 ## Try it yourself
 
-1. **Delay.** In `follow` mode, switch the output off 10 seconds after the input becomes inactive, not at once. A `g_timeout_add_seconds()` timer, cancelled with `g_source_remove()` if the input becomes active again, does it.
+1. **Delay.** In `follow` mode, switch the output off 10 seconds after the input becomes inactive, not at once. A `g_timeout_add_seconds()` timer, canceled with `g_source_remove()` if the input becomes active again, does it.
 2. **Debounce.** React only when the input has been steady for 50 ms (lesson 1, *If something goes wrong*).
 3. **Toggle.** A new mode, `toggle`: each press switches the output on or off, like a stairwell light switch.
 4. **Two outputs.** Pulse a second output too, `OutputPort2`, for a light and a buzzer.
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
