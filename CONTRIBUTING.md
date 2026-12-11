@@ -39,7 +39,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 - `appName` is `io_<name>` in this repository; `friendlyName` is `IO <lesson> <Name>` and uses letters, digits, spaces, `-` and `_` only (a colon or a slash breaks the package file name).
 - Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `11.11` to `13`.
-- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
+- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`; the CI build takes those from the repository variables `ACAP_VENDOR` and `ACAP_VENDOR_ID`, so its release drafts can be signed.
 - Apps never listen on a network interface.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
 - Settings number ports from 1, as the camera's web page does; the event and the API count from 0.
