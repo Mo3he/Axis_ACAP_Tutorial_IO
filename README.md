@@ -32,8 +32,9 @@ This is the Inputs and outputs track of the [ACAP tutorials](https://github.com/
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Devices | Any Axis device with a digital input (lessons 1 and 3) and an output (lessons 2 and 3). The device's datasheet lists them under *I/O* or *Connectors*. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). |
-| Tested on | AXIS OS 11.11 and 12, with output 2 wired to input 1. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
+
+Tested on AXIS OS 11.11, 12.11 and 13.
 
 ## Installation
 
@@ -52,7 +53,7 @@ Signed, ready-to-install packages of every lesson are published on the [releases
 
 ### With an AI assistant
 
-The repository is set up for VS Code and AI coding assistants such as GitHub Copilot: [`AGENTS.md`](AGENTS.md) tells an assistant how the lessons build and run, `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install and read the log. Every lesson ends with a *Build it with AI* section. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) explains it all; run `tools/sdk-headers.sh` once in this repository too.
+The repository is set up for VS Code and AI coding assistants such as GitHub Copilot: [`AGENTS.md`](AGENTS.md) tells an assistant how the lessons build and run, `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install and read the log. Every lesson has a *Build it with AI* section. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) explains it all; run `tools/sdk-headers.sh` once in this repository too.
 
 ## Configuration
 
