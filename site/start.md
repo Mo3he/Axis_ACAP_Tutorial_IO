@@ -18,6 +18,10 @@ You need an Axis device with AXIS OS 11.11 up to 13 and I/O ports: a digital inp
 
 For the input, a switch or a piece of wire is enough. For the output, a small lamp or an LED with its own power supply, or just the port's state on the camera's web page.
 
+## Try it first
+
+Every lesson in this track is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
+
 ## Input, output, active
 
 | | Input | Output |
