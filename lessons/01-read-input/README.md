@@ -94,7 +94,7 @@ On a 32-bit camera, build with `ARCH=armv7hf ./build.sh` and install the `_armv7
 
 ## What you should see
 
-Two seconds after the start, the app logs its setting and the input's state. These lines are from an AXIS P7304 with AXIS OS 11.11:
+Two seconds after the start, the app logs its setting and the input's state. On our camera:
 
 ```text
 io_input[3861]: Settings: InputPort=1

@@ -98,7 +98,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
-On an AXIS P7304 with AXIS OS 11.11:
+On our camera:
 
 ```text
 io_output[4976]: Got a VAPIX account from the camera

@@ -69,7 +69,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
-At the start, the app puts the output in step with the input. These lines are from an AXIS P7304 with AXIS OS 11.11:
+At the start, the app puts the output in step with the input. On our camera:
 
 ```text
 io_link[6140]: Got a VAPIX account from the camera
