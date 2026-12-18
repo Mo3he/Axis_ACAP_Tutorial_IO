@@ -27,7 +27,11 @@ A door contact on the input, a light on the output: when the door opens, the lig
 ![A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.](images/how-it-works.webp)
 
 > [!TIP]
-> The camera can do the simple cases without any code: in **System -> Events -> Rules**, a rule with the condition **I/O -> Digital input is active** and the action **Toggle I/O while the rule is active** is the `follow` mode. An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera's analytics also see a person, or with a count kept between events. That's what the [solution builder](https://axis.mohome.net/Axis_ACAP_Tutorials/builder/) starts from: an input or an analytics result on one side, an output on the other, and your logic in between.
+> The camera can do the simple cases without any code: in **System -> Events -> Rules**, a rule with the condition **I/O -> Digital input is active** and the action **Toggle I/O while the rule is active** is the `follow` mode.
+>
+> An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera's analytics also see a person, or with a count kept between events.
+
+The [solution builder](https://axis.mohome.net/Axis_ACAP_Tutorials/builder/) starts from the same shape: an input or an analytics result on one side, an output on the other, and your logic in between.
 
 The settings:
 
@@ -41,6 +45,8 @@ The settings:
 ## Build, install and run
 
 Set up the input as in [lesson 1](../01-read-input/README.md) and the output as in [lesson 2](../02-drive-output/README.md), and stop lesson 2's app if it still runs (`cam.sh stop io_output`): two apps switching the same output fight over it.
+
+If you opened a new terminal, load `camera.env` first. Then go to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -77,14 +83,14 @@ io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
 io_link[6140]: Input 1: inactive -> output 2: inactive
 ```
 
-Open the door, or press the button: the light goes on, and off again when you let go. (Our P7304 has output 2 wired back to input 1, so we changed the input by switching output 2 from outside the app.)
+Open the door, or press the button: the light goes on, and off again when you let go. (If your output is wired to the input, switch the output by hand.)
 
 ```text
 io_link[6140]: Input 1: active -> output 2: active
 io_link[6140]: Input 1: inactive -> output 2: inactive
 ```
 
-Now try the other modes:
+Now try the other modes. Run one, then the other:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -104,7 +110,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-With `invert`, the light is on until you press the button. With `pulse`, each press gives one second of light, however long you hold the button:
+With `invert`, the light is on until you press the button. With `pulse`, each press gives one second of light, however long you hold the button. This log is from `pulse` mode:
 
 ```text
 io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
@@ -116,7 +122,7 @@ io_link[6140]: Input 1: inactive
 
 ## How the code works
 
-Open [`app/main.c`](app/main.c). Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, `port_api()`, `setPorts` and `setStateSequence`. What's new is small.
+The app is [`app/main.c`](app/main.c). It is C. It has four parts. Most of it is lessons 1 and 2: the same subscription, the same VAPIX account, `port_api()`, `setPorts` and `setStateSequence`. What's new is small.
 
 ### 1. The input's state at the start
 
@@ -149,7 +155,15 @@ case MODE_INVERT: {
     gboolean on = app->mode == MODE_FOLLOW ? active : !active;
 ```
 
-`follow` and `invert` set the output to a state. `pulse` only acts on a change *to* active, and leaves the rest to `setStateSequence`, so holding the button down gives one pulse, not a long one. At the start, or after a setting change, the app only switches the output off in `pulse` mode: nothing was activated.
+`follow` and `invert` set the output to a state. The `pulse` case looks like this:
+
+```c
+case MODE_PULSE:
+    if (changed && active) {
+        if (pulse_output(app)) {
+```
+
+`pulse` only acts on a change *to* active, and leaves the rest to `setStateSequence`, so holding the button down gives one pulse, not a long one. At the start, or after a setting change, the app only switches the output off in `pulse` mode: nothing was activated.
 
 Your own logic goes here: check the time, count, wait, or ask another sensor.
 
@@ -160,7 +174,7 @@ When the app stops, or `OutputPort` changes, it switches the old output off firs
 ## Try it yourself
 
 1. **Delay.** In `follow` mode, switch the output off 10 seconds after the input becomes inactive, not at once. A `g_timeout_add_seconds()` timer, canceled with `g_source_remove()` if the input becomes active again, does it.
-2. **Debounce.** React only when the input has been steady for 50 ms (lesson 1, *If something goes wrong*).
+2. **Debounce.** React only when the input has been steady for 50 ms (lesson 1, *If something goes wrong*). In code: start a 50 ms timer at each change, cancel it if the input changes again, and react only when the timer runs out.
 3. **Toggle.** A new mode, `toggle`: each press switches the output on or off, like a stairwell light switch.
 4. **Two outputs.** Pulse a second output too, `OutputPort2`, for a light and a buzzer.
 
@@ -183,7 +197,7 @@ In lessons/03-input-drives-output, add a fourth Mode, toggle: each time the inpu
 **Check its work** before you keep it:
 
 - `toggle` acts only when the input *becomes* active, like `pulse`, not at the start or when it becomes inactive.
-- The new mode is in `MODE_NAMES` and in the manifest's `enum`, with the same name.
+- The new mode is in `MODE_NAMES` and in the manifest's `enum`, with the same name. The manifest line looks like `enum:follow|Follow, invert|Invert, pulse|Pulse`, so the new entry is `toggle|Toggle`.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 

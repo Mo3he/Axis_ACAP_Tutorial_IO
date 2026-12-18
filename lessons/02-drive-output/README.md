@@ -17,6 +17,8 @@ code: yes
 
 ## The idea
 
+This is the longest of the three IO lessons: the app talks to the camera over D-Bus and HTTP, and builds JSON. Take it one part at a time.
+
 An **output** is the other direction: a switch the camera controls. Often it's a small relay, or a transistor that drives one, which turns a lamp, a door lock or a siren on and off. Like an input, it has an **open** and a **closed** circuit state, and a **normal state**: the state while the output is off. Switching it to the other state makes it **active**.
 
 There is no ACAP library for the I/O ports. An app does what any other program does: it asks the camera with **VAPIX**, the HTTP API that the camera's own web page uses. The output API is **I/O port management**, `io/portmanagement.cgi`, which takes JSON:
@@ -28,7 +30,7 @@ There is no ACAP library for the I/O ports. An app does what any other program d
 An app can't use your login for this. Instead, the camera makes a **VAPIX service account** for each app that asks, with a new random password at every start, valid only on `127.0.0.12`, an address that only apps on the camera can reach. The app asks for it over **D-Bus**, the message bus that programs on the camera use to talk to each other:
 
 ```text
-app --D-Bus: GetCredentials--> camera: "a0-io-output:p4ssw0rd..."
+app --D-Bus: GetCredentials--> camera: "<user>:<password>"
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--> camera --> relay
 ```
 
@@ -43,7 +45,7 @@ The app's settings:
 | `PulseEverySeconds` | `0` | `0` is off; otherwise, every `PulseEverySeconds` seconds, flip the output for `PulseMs` |
 | `PulseMs` | `500` | How long a pulse lasts, in milliseconds |
 
-## 1. Set up the output port
+## Set up the output port
 
 Connect something you can see to the output: a small lamp or an LED with its own power supply, through the output's pins (the installation guide shows how; an output switches small loads only, so use a relay for anything bigger). Or connect nothing, and watch the port's state on the web page.
 
@@ -69,7 +71,9 @@ Find the port with `"direction": "output"`. Port 2 on the web page is `"port": "
 > [!WARNING]
 > An output can switch real equipment. Check what is connected before you run the app, and don't use a door lock or a siren while you learn.
 
-## 2. Build, install and run
+## Build, install and run
+
+If you opened a new terminal, load `camera.env` first. Then go to this lesson's folder, and build, install and start the app. `cam.sh` is the helper script from the setup lessons; the curl tab does the same without it.
 
 <!-- tabs:install -->
 ### cam.sh
@@ -127,6 +131,23 @@ The lamp turns on, the port's state on the web page changes, and the log says `O
 
 Then let it blink by itself: set `PulseEverySeconds` to `3`. Every three seconds the output flips for half a second:
 
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh set io_output PulseEverySeconds 3
+```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.io_output.PulseEverySeconds=3
+```
+<!-- /tabs -->
+
+The log shows:
+
 ```text
 io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
 io_output[4976]: Output 2: inactive
@@ -143,7 +164,7 @@ io_output[4976]: Stopped
 
 ## How the code works
 
-Open [`app/main.c`](app/main.c).
+The app is [`app/main.c`](app/main.c). It is C. It has five parts.
 
 ### 1. Ask for a VAPIX account
 
@@ -168,22 +189,34 @@ GVariant* result = g_dbus_connection_call_sync(
     &error);
 ```
 
-The method takes a name for the account, `io-output`, and answers one string, `user:password`. The name may only have letters, digits and dashes: the appName `io_output` would be refused for its underscore, so the app has a separate constant, `VAPIX_ACCOUNT`. The app keeps it in memory only, and asks again at every start: the camera forgets the accounts when it restarts. The account has administrator rights on `127.0.0.12` and nowhere else.
+The method takes a name for the account, `io-output`, and answers one string, `user:password`.
+
+- The name may only have letters, digits and dashes. The appName `io_output` would be refused for its underscore, so the app has a separate constant, `VAPIX_ACCOUNT`.
+- The app keeps the password in memory only, and asks again at every start. The camera forgets the accounts when it restarts.
+- The account has administrator rights on `127.0.0.12` and nowhere else.
 
 ### 2. A request with libcurl
 
-[libcurl](https://curl.se/libcurl/) is the library behind the `curl` command, and part of the SDK. `setup_curl()` sets what is the same for every request: the address, the login with Basic authentication (fine here: the request never leaves the camera), the JSON header, a function that collects the answer, and a 5-second timeout. `port_api()` adds the body and sends it:
+[libcurl](https://curl.se/libcurl/) is the library behind the `curl` command, and part of the SDK. `setup_curl()` sets what is the same for every request:
+
+- the address
+- the login with Basic authentication (fine here: the request never leaves the camera)
+- the JSON header
+- a function that collects the answer
+- a 5-second timeout
+
+`port_api()` adds the body and sends it:
 
 ```c
 curl_easy_setopt(app->curl, CURLOPT_POSTFIELDS, body);
 curl_easy_perform(app->curl);
 ```
 
-The request runs on the main loop and waits for the answer. That's fine for a request to the camera itself, which answers in milliseconds; the timeout makes sure a stuck request can't stop the app for long.
+The request runs on the main loop, the one place where the app's code runs one piece at a time, and waits for the answer. That's fine for a request to the camera itself, which answers in milliseconds; the timeout makes sure a stuck request can't stop the app for long.
 
 ### 3. JSON in and out
 
-The requests are built with Jansson's `json_pack()`, which takes a template: `{s:s}` is an object with a string key and a string value, `[...]` an array:
+The requests are built with Jansson's `json_pack()`, which takes a template: `{s:s}` is an object with a string key and a string value, `i` is an integer, and `[...]` an array:
 
 ```c
 json_pack("{s:s, s:s, s:{s:[{s:s, s:s}]}}", "apiVersion", "1.0", "method", "setPorts",
@@ -206,7 +239,7 @@ json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0"
           "state", flipped, "time", app->pulse_ms, "state", now, "time", 0)
 ```
 
-`setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.
+Here `id` is the port as a string, `flipped` is the state that is not the current one, and `now` is the current one. `setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.
 
 ## Try it yourself
 
@@ -217,7 +250,7 @@ json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0"
 
 ## Build it yourself
 
-Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build it. Install and start it the same way as above, with the package from the `exercise` folder:
 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
@@ -276,7 +309,7 @@ cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
 
 <!-- /exercise-steps -->
 
-With the TODOs open, the exercise builds, with warnings such as `unused variable 'normal'` that point at them. The app starts, logs `Could not get a VAPIX account 'io-output': TODO 2 is still open` and stops, and the camera starts it again: the line repeats until TODO 2 is done and the line under it deleted. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
+Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
 
 ## Build it with AI
 

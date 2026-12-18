@@ -17,7 +17,7 @@ code: yes
 
 ## The idea
 
-A **digital input** is a pair of pins on the camera that it watches: a door contact, a push button, a motion detector's relay or a PIR sensor connects them, or doesn't. The circuit is either **open** (not connected) or **closed** (connected).
+A **digital input** is a pair of pins on the camera that it watches: a door contact or a push button connects them when it is pressed or closed. The circuit is either **open** (not connected) or **closed** (connected).
 
 Which of the two means "something happened" depends on what you wire up: a door contact may close when the door opens, or open. So each port has a **normal state**, the circuit state when nothing happens. When the circuit leaves its normal state, the input is **active**. Apps and rules only see active and inactive, so they work the same with either kind of contact.
 
@@ -27,7 +27,7 @@ The camera already watches its inputs, and sends an event whenever one changes: 
 
 The app has one setting, `InputPort`, the input to watch, numbered from 1 as on the web page, and logs its state: `Input 1: active` or `Input 1: inactive`.
 
-## 1. Set up the input port
+## Set up the input port
 
 Before you write any code, check the port in the camera's web interface. Connect a switch, or a wire you can plug in and out, to the input's two pins: the camera's installation guide shows which they are.
 
@@ -40,6 +40,8 @@ Before you write any code, check the port in the camera's web interface. Connect
 4. Press the button or plug in the wire: the port's state on the page changes.
 
 ### curl
+
+**VAPIX** is the camera's HTTP API, and `portmanagement.cgi` is its input and output port service. Lesson 2 uses it too.
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
@@ -59,15 +61,15 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
 > [!NOTE]
 > Some Axis devices also have **supervised** inputs. With two resistors at the contact, the camera can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, **Supervised input port**, with more states. This lesson uses the plain one.
 
-## 2. Build, install and run
+## Build, install and run
+
+If you opened a new terminal, load `camera.env` first. If you haven't cloned the lessons yet, run `git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git` in `~/acap`. Then go to this lesson's folder, and build, install and start the app. `cam.sh` is the helper script from the setup lessons; the curl tab does the same without it.
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ~/acap
-git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git
-cd Axis_ACAP_Tutorial_IO/lessons/01-read-input
+cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/01-read-input
 ./build.sh
 cam.sh install build/IO_1_Input_1_0_0_aarch64.eap
 cam.sh start io_input
@@ -77,9 +79,7 @@ cam.sh logs io_input
 ### curl
 
 ```sh
-cd ~/acap
-git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git
-cd Axis_ACAP_Tutorial_IO/lessons/01-read-input
+cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/01-read-input
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_1_Input_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -101,7 +101,7 @@ io_input[3861]: Settings: InputPort=1
 io_input[3861]: Input 1: inactive
 ```
 
-Press the button, or plug in the wire, and read the log again. (On our P7304, output 2 is wired to input 1, so switching output 2 on and off changed the input.)
+Press the button, or plug in the wire, and read the log again. (If your output is wired to the input, switching the output changes the input.)
 
 ```text
 io_input[3861]: Input 1: active
@@ -144,12 +144,12 @@ ax_event_key_value_set_add_key_value(set, "state", NULL, NULL, AX_VALUE_TYPE_BOO
 ax_event_handler_subscribe(app->events, set, &app->subscription, on_input_event, app, &error);
 ```
 
-- The three `topic` keys are the event's topic, `tns1:Device/tnsaxis:IO/tnsaxis:Port`. `tns1` is the namespace of the ONVIF standard, `tnsaxis` Axis's own.
+- The three `topic` keys are the event's topic, `tns1:Device/tnsaxis:IO/tnsaxis:Port`. `tns1` is a prefix that groups event names from ONVIF, a standard for network cameras. `tnsaxis` is the prefix for Axis's own events.
 - `port` is the event's **source**: which input it is about. `state` is its **data**: `TRUE` while the input is active.
 - A `NULL` value means "any value". The app takes every port and both states, and picks its own port when an event arrives. That way a new `InputPort` setting needs no new subscription.
 - `ax_event_handler_subscribe()` registers the callback, `on_input_event()`, with the app as its `user_data`.
 
-To find the keys of any event, ask the camera for its list of events:
+To find the keys of any event, ask the camera for its list of events. Run this in the same terminal as the other curl commands:
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/soap+xml' \
@@ -157,7 +157,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/soap+xml' 
   -d '<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"><s:Body><GetEventInstances xmlns="http://www.axis.com/vapix/ws/event1"/></s:Body></s:Envelope>'
 ```
 
-The answer is long XML. Under `<tnsaxis:IO>`, the `<Port>` element is this event: its `SimpleItemInstance` named `port` lists each input with its nice name, such as `Port 1` for the value `0`, and the one named `state` is the data.
+The answer is long XML. Under `<tnsaxis:IO>`, the `<Port>` element is this event: its `SimpleItemInstance` named `port` lists each input with its display name, such as `Port 1` for the value `0`, and the one named `state` is the data.
 
 ### 2. Read the event
 
@@ -166,7 +166,15 @@ if (!ax_event_key_value_set_get_integer(set, "port", NULL, &port, &error) ||
     !ax_event_key_value_set_get_boolean(set, "state", NULL, &active, &error)) {
 ```
 
-The callback gets the event, takes `port` and `state` out of it, and frees it with `ax_event_free()`: the event belongs to the callback. axevent calls it on the app's main loop, so it may use the app's data directly.
+The callback gets the event and takes `port` and `state` out of it. If either is missing, it logs a warning. At the end of the callback:
+
+```c
+    ax_event_free(event);
+```
+
+The event belongs to the callback, so it must free the event with `ax_event_free()`.
+
+axevent calls the callback on the app's main loop, so it may use the app's data directly.
 
 ### 3. Count from 0 or from 1
 
@@ -176,11 +184,15 @@ The event counts ports from 0, the web page from 1. Input 1 sends `port` 0. The 
 if (port == app->input - 1) {
 ```
 
-You'll meet the same in lesson 2: the VAPIX API counts from 0 too.
+You'll meet the same in lesson 2: VAPIX, the camera's HTTP API, counts from 0 too.
 
 ### 4. The state at the start
 
-The input event is **stateful**, like the Switch in Foundations lesson 3: the camera always knows each input's state, and can tell a new subscriber at once. The app keeps the last state of every port in `states[]`, and logs its input's state two seconds after the start, and whenever `InputPort` changes. If no event has said anything about the input yet, the app says so, and the state shows as soon as the input changes.
+The input event is **stateful**, like the Switch in Foundations lesson 3: the camera always knows each input's state, and can tell a new subscriber at once.
+
+The app keeps the last state of every port in `states[]`. It logs its input's state two seconds after the start, and whenever `InputPort` changes.
+
+If no event has said anything about the input yet, the app says so, and the state shows as soon as the input changes.
 
 ## Try it yourself
 
