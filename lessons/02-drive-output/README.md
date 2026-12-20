@@ -1,6 +1,6 @@
 ---
 title: Switch an output
-summary: Switch a relay from your app with VAPIX, the camera's own HTTP API, called from inside the app with an account the camera gives it. Then let the camera run timed pulses by itself.
+summary: Switch a relay from your app with VAPIX, the Axis device's own HTTP API, called from inside the app with an account the camera gives it. Then let the camera run timed pulses by itself.
 time: 45 to 90 minutes
 needs: Lesson 1, a camera with an output port
 code: yes
@@ -11,7 +11,7 @@ code: yes
 ## What you'll learn
 
 - What an **output port** is, and how its active state follows from its normal state
-- How an app calls **VAPIX**, the camera's HTTP API, from inside the camera, with its own **service account** from D-Bus
+- How an app calls **VAPIX**, the Axis device's HTTP API, from inside the device, with its own **service account** from D-Bus
 - How to send JSON requests with **libcurl** and read the answers with **Jansson**
 - How `setStateSequence` lets the camera run a timed **pulse** by itself
 
@@ -19,9 +19,9 @@ code: yes
 
 This is the longest of the three IO lessons: the app talks to the camera over D-Bus and HTTP, and builds JSON. Take it one part at a time.
 
-An **output** is the other direction: a switch the camera controls. Often it's a small relay, or a transistor that drives one, which turns a lamp, a door lock or a siren on and off. Like an input, it has an **open** and a **closed** circuit state, and a **normal state**: the state while the output is off. Switching it to the other state makes it **active**.
+An **output** is the other direction: a switch the Axis device controls. Often it's a small relay, or a transistor that drives one, which turns a lamp, a door lock or a siren on and off. Like an input, it has an **open** and a **closed** circuit state, and a **normal state**: the state while the output is off. Switching it to the other state makes it **active**.
 
-There is no ACAP library for the I/O ports. An app does what any other program does: it asks the camera with **VAPIX**, the HTTP API that the camera's own web page uses. The output API is **I/O port management**, `io/portmanagement.cgi`, which takes JSON:
+There is no ACAP library for the I/O ports. An app does what any other program does: it asks the Axis device with **VAPIX**, the HTTP API that the device's own web page uses. The output API is [**I/O port management**](https://developer.axis.com/vapix/network-video/io-port-management/), `io/portmanagement.cgi`, which takes JSON:
 
 ```json
 {"apiVersion":"1.0","method":"setPorts","params":{"ports":[{"port":"1","state":"closed"}]}}
@@ -34,8 +34,6 @@ app --D-Bus: GetCredentials--> camera: "<user>:<password>"
 app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--> camera --> relay
 ```
 
-![Your app, io_output, first asks the camera over D-Bus for its own VAPIX service account, io-output. Then it sends a setPorts request with that account to the I/O port management API, portmanagement.cgi on 127.0.0.12. The camera switches output port 2, which is wired to a light or relay.](images/how-it-works.webp)
-
 The app's settings:
 
 | Setting | Default | Means |
@@ -45,6 +43,8 @@ The app's settings:
 | `PulseEverySeconds` | `0` | `0` is off; otherwise, every `PulseEverySeconds` seconds, flip the output for `PulseMs` |
 | `PulseMs` | `500` | How long a pulse lasts, in milliseconds |
 
+![Your app, io_output, first asks the camera over D-Bus for its own VAPIX service account, io-output. Then it sends a setPorts request with that account to the I/O port management API, portmanagement.cgi on 127.0.0.12. The camera switches output port 2, which is wired to a light or relay.](images/how-it-works.webp)
+
 ## Set up the output port
 
 Connect something you can see to the output: a small lamp or an LED with its own power supply, through the output's pins (the installation guide shows how; an output switches small loads only, so use a relay for anything bigger). Or connect nothing, and watch the port's state on the web page.
@@ -53,7 +53,7 @@ Connect something you can see to the output: a small lamp or an LED with its own
 ### Web interface
 
 1. Go to **System -> Accessories -> I/O ports**.
-2. Find the output, often **Port 2**. On cameras whose ports can be inputs or outputs, set its direction to **Output**.
+2. Find the output, often **Port 2**. On Axis devices whose ports can be inputs or outputs, set its direction to **Output**.
 3. Set **Normal state** to the state that means "off" for what you connected, usually **Open circuit**.
 4. Click the port's switch: the lamp turns on. Click it again to turn it off.
 
@@ -105,9 +105,9 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 On our camera:
 
 ```text
-io_output[4976]: Got a VAPIX account from the camera
-io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
-io_output[4976]: Output 2: inactive
+io_output[254817]: Got a VAPIX account from the camera
+io_output[254817]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
+io_output[254817]: Output 2: inactive
 ```
 
 If your output is another port, set `OutputPort` first. Now switch it on:
@@ -149,17 +149,17 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 The log shows:
 
 ```text
-io_output[4976]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
-io_output[4976]: Output 2: inactive
-io_output[4976]: Output 2: pulse of 500 ms
-io_output[4976]: Output 2: pulse of 500 ms
+io_output[254817]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
+io_output[254817]: Output 2: inactive
+io_output[254817]: Output 2: pulse of 500 ms
+io_output[254817]: Output 2: pulse of 500 ms
 ```
 
 Only one request leaves the app per pulse: the camera switches the output back by itself, on time. Set `PulseEverySeconds` back to `0` to stop. When you stop the app, it switches the output off:
 
 ```text
-io_output[4976]: Output 2: inactive
-io_output[4976]: Stopped
+io_output[254817]: Output 2: inactive
+io_output[254817]: Stopped
 ```
 
 ## How the code works
@@ -346,7 +346,7 @@ The app logs "VAPIX refused setStateSequence". Here is the log:
 
 If the message ends in `InvalidParameterValue: Invalid input parameter value`, the account name is refused: `VAPIX_ACCOUNT` may only have letters, digits and dashes, no underscore.
 
-Otherwise, the camera has no VAPIX service accounts: they came with AXIS OS 11.9. Update the camera. The manifest must also list the D-Bus method, and have no `user` field: the accounts are only for apps that run as their own, dynamic user.
+Otherwise, the Axis device has no VAPIX service accounts: they came with AXIS OS 11.9. Update its AXIS OS. The manifest must also list the D-Bus method, and have no `user` field: the accounts are only for apps that run as their own, dynamic user.
 
 </details>
 
@@ -383,6 +383,8 @@ A pulse was asked for while the last one still ran. Make each pulse, `PulseMs`, 
 Axis's own example code for the same thing, to compare with:
 
 - [`vapix`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vapix): a VAPIX service account from D-Bus, and a request with libcurl and Jansson.
+
+The Axis guide to the service accounts is [VAPIX access for ACAP applications](https://developer.axis.com/acap/how-to-guides/VAPIX-access-for-ACAP-applications/).
 
 ## Next
 

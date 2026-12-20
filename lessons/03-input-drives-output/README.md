@@ -12,7 +12,7 @@ code: yes
 
 - How to put lessons 1 and 2 together: an event in, a VAPIX request out
 - How to know the input's state at the start with `getPorts`, and keep the output in step with it
-- When to use the camera's own rules, and when an app is worth it
+- When to use the Axis device's own rules, and when an app is worth it
 
 ## The idea
 
@@ -24,10 +24,8 @@ A door contact on the input, a light on the output: when the door opens, the lig
 | `invert` | Is active while the input is *not* active: a "door closed" lamp |
 | `pulse` | Is active for `PulseMs` each time the input becomes active: a buzzer that beeps once per visitor |
 
-![A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.](images/how-it-works.webp)
-
 > [!TIP]
-> The camera can do the simple cases without any code: in **System -> Events -> Rules**, a rule with the condition **I/O -> Digital input is active** and the action **Toggle I/O while the rule is active** is the `follow` mode.
+> The Axis device can do the simple cases without any code: in **System -> Events -> Rules**, a rule with the condition **I/O -> Digital input is active** and the action **Toggle I/O while the rule is active** is the `follow` mode.
 >
 > An app is worth it when the logic gets more interesting: only at night, only after the door has been open for a minute, only when the camera's analytics also see a person, or with a count kept between events.
 
@@ -41,6 +39,8 @@ The settings:
 | `OutputPort` | `2` | The output to switch |
 | `Mode` | `follow` | `follow`, `invert` or `pulse` |
 | `PulseMs` | `1000` | How long a pulse lasts in `pulse` mode, in milliseconds |
+
+![A door contact is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_link, which decides with follow, invert or pulse, and sets output port 2 with a VAPIX request. The output is wired to a light, relay or buzzer.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -78,16 +78,16 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 At the start, the app puts the output in step with the input. On our camera:
 
 ```text
-io_link[6140]: Got a VAPIX account from the camera
-io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
-io_link[6140]: Input 1: inactive -> output 2: inactive
+io_link[257686]: Got a VAPIX account from the camera
+io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
+io_link[257686]: Input 1: inactive -> output 2: inactive
 ```
 
 Open the door, or press the button: the light goes on, and off again when you let go. (If your output is wired to the input, switch the output by hand.)
 
 ```text
-io_link[6140]: Input 1: active -> output 2: active
-io_link[6140]: Input 1: inactive -> output 2: inactive
+io_link[257686]: Input 1: active -> output 2: active
+io_link[257686]: Input 1: inactive -> output 2: inactive
 ```
 
 Now try the other modes. Run one, then the other:
@@ -110,14 +110,23 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-With `invert`, the light is on until you press the button. With `pulse`, each press gives one second of light, however long you hold the button. This log is from `pulse` mode:
+With `invert`, the light is on until you press the button. This log is from `invert` mode:
 
 ```text
-io_link[6140]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
-io_link[6140]: Input 1: inactive
-io_link[6140]: Output 2: inactive
-io_link[6140]: Input 1: active -> output 2: pulse of 1000 ms
-io_link[6140]: Input 1: inactive
+io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=invert PulseMs=1000
+io_link[257686]: Input 1: inactive -> output 2: active
+io_link[257686]: Input 1: active -> output 2: inactive
+io_link[257686]: Input 1: inactive -> output 2: active
+```
+
+With `pulse`, each press gives one second of light, however long you hold the button. This log is from `pulse` mode:
+
+```text
+io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=pulse PulseMs=1000
+io_link[257686]: Input 1: inactive
+io_link[257686]: Output 2: inactive
+io_link[257686]: Input 1: active -> output 2: pulse of 1000 ms
+io_link[257686]: Input 1: inactive
 ```
 
 ## How the code works

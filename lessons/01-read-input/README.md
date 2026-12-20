@@ -17,15 +17,15 @@ code: yes
 
 ## The idea
 
-A **digital input** is a pair of pins on the camera that it watches: a door contact or a push button connects them when it is pressed or closed. The circuit is either **open** (not connected) or **closed** (connected).
+A **digital input** is a pair of pins on the Axis device that it watches: a door contact or a push button connects them when it is pressed or closed. The circuit is either **open** (not connected) or **closed** (connected).
 
 Which of the two means "something happened" depends on what you wire up: a door contact may close when the door opens, or open. So each port has a **normal state**, the circuit state when nothing happens. When the circuit leaves its normal state, the input is **active**. Apps and rules only see active and inactive, so they work the same with either kind of contact.
 
-The camera already watches its inputs, and sends an event whenever one changes: the **Digital input port** event. In the rule editor it's the condition **I/O -> Digital input is active**. In Foundations lesson 3 your app *sent* events; here it **subscribes**, and the camera calls the app whenever the event happens. That's all there is to reading an input:
-
-![A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.](images/how-it-works.webp)
+The Axis device already watches its inputs, and sends an event whenever one changes: the **Digital input port** event. In the rule editor it's the condition **I/O -> Digital input is active**. In Foundations lesson 3 your app *sent* events; here it **subscribes**, and the camera calls the app whenever the event happens. That's all there is to reading an input:
 
 The app has one setting, `InputPort`, the input to watch, numbered from 1 as on the web page, and logs its state: `Input 1: active` or `Input 1: inactive`.
+
+![A door contact or button is wired to input port 1. When it changes, the camera's event system sends a Digital input port event to your app, io_input, which has subscribed to it. The app writes the state to the system log, such as Input 1: active, and you read it with cam.sh logs.](images/how-it-works.webp)
 
 ## Set up the input port
 
@@ -35,13 +35,13 @@ Before you write any code, check the port in the camera's web interface. Connect
 ### Web interface
 
 1. Go to **System -> Accessories -> I/O ports**.
-2. Find the input, such as **Port 1**. On cameras whose ports can be inputs or outputs, set its direction to **Input**.
+2. Find the input, such as **Port 1**. On Axis devices whose ports can be inputs or outputs, set its direction to **Input**.
 3. Set **Normal state** to the state your contact is in when nothing happens: **Open circuit** for a button that closes when pressed, **Closed circuit** for a door contact that opens when the door opens.
 4. Press the button or plug in the wire: the port's state on the page changes.
 
 ### curl
 
-**VAPIX** is the camera's HTTP API, and `portmanagement.cgi` is its input and output port service. Lesson 2 uses it too.
+**VAPIX** is the Axis device's HTTP API, and `portmanagement.cgi` is its input and output port service ([I/O port management](https://developer.axis.com/vapix/network-video/io-port-management/)). Lesson 2 uses it too.
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
@@ -59,7 +59,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
 <!-- /tabs -->
 
 > [!NOTE]
-> Some Axis devices also have **supervised** inputs. With two resistors at the contact, the camera can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, **Supervised input port**, with more states. This lesson uses the plain one.
+> Some Axis devices also have **supervised** inputs. With two resistors at the contact, the device can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, **Supervised input port**, with more states. This lesson uses the plain one.
 
 ## Build, install and run
 
@@ -90,22 +90,22 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-On a 32-bit camera, build with `ARCH=armv7hf ./build.sh` and install the `_armv7hf.eap` package instead (`cam.sh info` shows the architecture).
+On a 32-bit Axis device, build with `ARCH=armv7hf ./build.sh` and install the `_armv7hf.eap` package instead (`cam.sh info` shows the architecture).
 
 ## What you should see
 
 Two seconds after the start, the app logs its setting and the input's state. On our camera:
 
 ```text
-io_input[3861]: Settings: InputPort=1
-io_input[3861]: Input 1: inactive
+io_input[252225]: Settings: InputPort=1
+io_input[252225]: Input 1: inactive
 ```
 
 Press the button, or plug in the wire, and read the log again. (If your output is wired to the input, switching the output changes the input.)
 
 ```text
-io_input[3861]: Input 1: active
-io_input[3861]: Input 1: inactive
+io_input[252225]: Input 1: active
+io_input[252225]: Input 1: inactive
 ```
 
 One line for each change. If your input is on another port, set `InputPort`:
@@ -174,7 +174,7 @@ The callback gets the event and takes `port` and `state` out of it. If either is
 
 The event belongs to the callback, so it must free the event with `ax_event_free()`.
 
-axevent calls the callback on the app's main loop, so it may use the app's data directly.
+axevent calls the callback on the app's main loop, the `GMainLoop` that `main()` creates and runs, which runs the app's code one piece at a time. So the callback may use the app's data directly.
 
 ### 3. Count from 0 or from 1
 
