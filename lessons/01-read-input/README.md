@@ -71,7 +71,7 @@ If you opened a new terminal, load `camera.env` first. If you haven't cloned the
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/01-read-input
 ./build.sh
-cam.sh install build/IO_1_Input_1_0_0_aarch64.eap
+cam.sh install build/IO_1_Input_1_0_1_aarch64.eap
 cam.sh start io_input
 cam.sh logs io_input
 ```
@@ -81,7 +81,7 @@ cam.sh logs io_input
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/01-read-input
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_1_Input_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_1_Input_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=io_input"

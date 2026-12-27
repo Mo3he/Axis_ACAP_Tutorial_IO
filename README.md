@@ -45,7 +45,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git
 cd Axis_ACAP_Tutorial_IO/lessons/01-read-input
 ./build.sh
-cam.sh install build/IO_1_Input_1_0_0_aarch64.eap
+cam.sh install build/IO_1_Input_1_0_1_aarch64.eap
 cam.sh start io_input
 ```
 

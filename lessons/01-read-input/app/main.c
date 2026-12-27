@@ -164,8 +164,9 @@ int main(void) {
     g_unix_signal_add(SIGINT, on_signal, loop);
     g_main_loop_run(loop);
 
-    // Freeing the handler ends the subscription too.
-    ax_event_handler_free(app.events);
+    // The event handler and its subscription are not cleaned up here: with the
+    // main loop stopped, those calls can wait 2 seconds in vain. The camera
+    // removes them when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

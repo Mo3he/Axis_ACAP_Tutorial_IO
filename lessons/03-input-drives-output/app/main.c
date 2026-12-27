@@ -398,7 +398,9 @@ int main(void) {
     if (app.usable) {
         set_output(&app, FALSE);
     }
-    ax_event_handler_free(app.events);
+    // The event handler and its subscription are not cleaned up here: with the
+    // main loop stopped, those calls can wait 2 seconds in vain. The camera
+    // removes them when the app is gone.
     curl_easy_cleanup(app.curl);
     curl_slist_free_all(app.headers);
     curl_global_cleanup();

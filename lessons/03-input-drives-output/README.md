@@ -54,7 +54,7 @@ If you opened a new terminal, load `camera.env` first. Then go to this lesson's 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/03-input-drives-output
 ./build.sh
-cam.sh install build/IO_3_Input_to_Output_1_0_0_aarch64.eap
+cam.sh install build/IO_3_Input_to_Output_1_0_1_aarch64.eap
 cam.sh start io_link
 cam.sh logs io_link
 ```
@@ -64,7 +64,7 @@ cam.sh logs io_link
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/03-input-drives-output
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_3_Input_to_Output_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_3_Input_to_Output_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=io_link"
