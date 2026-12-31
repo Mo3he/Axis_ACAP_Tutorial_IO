@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Lessons 1 and 3 (Input and Input to Output 1.0.1): the apps stop 1 to 2 seconds sooner. They no longer free the event handler at stop, which waits for the stopped main loop.
+- Lesson 2 (Output 1.0.1) and its exercise: changing settings shortly after each other could make the app, and the request that changed them, stand still for 20 seconds or more. The app asked the camera for its settings while the camera was sending it the next change. It now keeps the values the camera sends.
 - Lesson 2 has a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
 
 ## 1.0.0

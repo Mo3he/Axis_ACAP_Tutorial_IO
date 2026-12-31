@@ -81,7 +81,7 @@ If you opened a new terminal, load `camera.env` first. Then go to this lesson's 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
 ./build.sh
-cam.sh install build/IO_2_Output_1_0_0_aarch64.eap
+cam.sh install build/IO_2_Output_1_0_1_aarch64.eap
 cam.sh start io_output
 cam.sh logs io_output
 ```
@@ -91,7 +91,7 @@ cam.sh logs io_output
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_2_Output_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IO_2_Output_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=io_output"
@@ -164,7 +164,7 @@ io_output[254817]: Stopped
 
 ## How the code works
 
-The app is [`app/main.c`](app/main.c). It is C. It has five parts.
+The app is [`app/main.c`](app/main.c). It is C. It has six parts.
 
 ### 1. Ask for a VAPIX account
 
@@ -240,6 +240,17 @@ json_pack("{s:s, s:s, s:{s:s, s:[{s:s, s:i}, {s:s, s:i}]}}", "apiVersion", "1.0"
 ```
 
 Here `id` is the port as a string, `flipped` is the state that is not the current one, and `now` is the current one. `setStateSequence` takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.
+
+### 6. Settings without waiting
+
+The camera calls `on_param_changed()` with the new value of each setting that changes. The app keeps that value in `app->settings`, a table of names and values:
+
+```c
+g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                     g_strdup(value ? value : ""));
+```
+
+`apply_settings()` runs 300 ms later and takes the values from that table. It doesn't ask the camera for them with `ax_parameter_get()`: if the camera is just sending the app the next change, the camera waits for the app and the app for the camera, and both stand still for 20 seconds. The app only calls `ax_parameter_get()` at its start, in `watch_setting()`.
 
 ## Try it yourself
 

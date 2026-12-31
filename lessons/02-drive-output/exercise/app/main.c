@@ -21,6 +21,7 @@
 #include <glib.h>
 #include <jansson.h>
 #include <stdlib.h>
+#include <string.h>
 #include <syslog.h>
 
 #define APP_NAME "io_output"
@@ -31,6 +32,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     CURL* curl;
     struct curl_slist* headers;
     gchar* credentials;      // "user:password", kept in memory only
@@ -224,27 +226,22 @@ static gboolean on_pulse(gpointer user_data) {
 
 // --- Settings (Foundations 2) -------------------------------------------------
 
-static gchar* get_param(App* app, const char* name) {
-    gchar* value = NULL;
-    if (!ax_parameter_get(app->params, name, &value, NULL)) {
-        return g_strdup("");
-    }
-    return value;
+static const gchar* get_setting(App* app, const char* name) {
+    const gchar* value = g_hash_table_lookup(app->settings, name);
+    return value ? value : "";
 }
 
 static int get_int(App* app, const char* name) {
-    g_autofree gchar* value = get_param(app, name);
-    return atoi(value);
+    return atoi(get_setting(app, name));
 }
 
 static gboolean apply_settings(gpointer user_data) {
     App* app = user_data;
     g_atomic_int_set(&app->apply_pending, 0);
-    g_autofree gchar* active_text = get_param(app, "Active");
-    int output                    = CLAMP(get_int(app, "OutputPort"), 1, 64);
-    gboolean active               = g_strcmp0(active_text, "yes") == 0;
-    int pulse_every               = CLAMP(get_int(app, "PulseEverySeconds"), 0, 3600);
-    int pulse_ms                  = CLAMP(get_int(app, "PulseMs"), 100, 60000);
+    int output      = CLAMP(get_int(app, "OutputPort"), 1, 64);
+    gboolean active = g_strcmp0(get_setting(app, "Active"), "yes") == 0;
+    int pulse_every = CLAMP(get_int(app, "PulseEverySeconds"), 0, 3600);
+    int pulse_ms    = CLAMP(get_int(app, "PulseMs"), 100, 60000);
     if (output == app->output && active == app->active && pulse_every == app->pulse_every &&
         pulse_ms == app->pulse_ms) {
         return G_SOURCE_REMOVE;
@@ -274,15 +271,34 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter: only schedule the work, for a moment later, once
-// the camera has reported every changed setting (Foundations 2).
+// The camera calls this with the new value of a setting. Keep the value: asking
+// for it later with ax_parameter_get() can go wrong. If the camera is just
+// sending the next change, it waits for the app while the app waits for the
+// camera, for 20 seconds. The work itself comes a moment later, once for all
+// settings that change together (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     App* app = user_data;
+    // The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
+}
+
+// Reads a setting once, at the start. From then on the camera reports changes.
+static gboolean watch_setting(App* app, const char* name) {
+    GError* error = NULL;
+    gchar* value  = NULL;
+    if (!ax_parameter_register_callback(app->params, name, on_param_changed, app, &error) ||
+        !ax_parameter_get(app->params, name, &value, &error)) {
+        syslog(LOG_ERR, "Could not watch %s: %s", name, error->message);
+        g_error_free(error);
+        return FALSE;
+    }
+    g_hash_table_replace(app->settings, g_strdup(name), value);
+    return TRUE;
 }
 
 static gboolean on_signal(gpointer loop) {
@@ -300,11 +316,10 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
+    app.settings           = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     const char* settings[] = {"OutputPort", "Active", "PulseEverySeconds", "PulseMs"};
     for (size_t i = 0; i < G_N_ELEMENTS(settings); i++) {
-        if (!ax_parameter_register_callback(app.params, settings[i], on_param_changed, &app,
-                                            &error)) {
-            syslog(LOG_ERR, "Could not watch %s: %s", settings[i], error->message);
+        if (!watch_setting(&app, settings[i])) {
             return EXIT_FAILURE;
         }
     }
@@ -331,6 +346,7 @@ int main(void) {
     curl_global_cleanup();
     g_free(app.credentials);
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

@@ -149,12 +149,12 @@ app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; re
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app. <code>cam.sh</code> is the helper script from the setup lessons; the curl tab does the same without it.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
 ./build.sh
-cam.sh install build/IO_2_Output_1_0_0_aarch64.eap
+cam.sh install build/IO_2_Output_1_0_1_aarch64.eap
 cam.sh start io_output
 cam.sh logs io_output</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IO_2_Output_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IO_2_Output_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=io_output&quot;
@@ -183,7 +183,7 @@ io_output[254817]: Output 2: pulse of 500 ms</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_output[254817]: Output 2: inactive
 io_output[254817]: Stopped</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/02-drive-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It is C. It has five parts.</p>
+<p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/blob/main/lessons/02-drive-output/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. It is C. It has six parts.</p>
 <h3 id="1-ask-for-a-vapix-account"><a class="anchor" href="#1-ask-for-a-vapix-account" aria-hidden="true">#</a>1. Ask for a VAPIX account</h3>
 <p>The manifest lists the one D-Bus method the app may call:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;resources&quot;: {
@@ -230,6 +230,11 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
           &quot;method&quot;, &quot;setStateSequence&quot;, &quot;params&quot;, &quot;port&quot;, id, &quot;sequence&quot;,
           &quot;state&quot;, flipped, &quot;time&quot;, app-&gt;pulse_ms, &quot;state&quot;, now, &quot;time&quot;, 0)</code></pre></div>
 <p>Here <code>id</code> is the port as a string, <code>flipped</code> is the state that is not the current one, and <code>now</code> is the current one. <code>setStateSequence</code> takes a list of states, each with how long to keep it, in milliseconds. The last one, with time 0, stays. The camera runs it, so the pulse is exactly as long as asked, even if the app is busy. A new sequence while one still runs is refused: keep each pulse shorter than the time between pulses.</p>
+<h3 id="6-settings-without-waiting"><a class="anchor" href="#6-settings-without-waiting" aria-hidden="true">#</a>6. Settings without waiting</h3>
+<p>The camera calls <code>on_param_changed()</code> with the new value of each setting that changes. The app keeps that value in <code>app-&gt;settings</code>, a table of names and values:</p>
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>g_hash_table_replace(app-&gt;settings, g_strdup(dot ? dot + 1 : name),
+                     g_strdup(value ? value : &quot;&quot;));</code></pre></div>
+<p><code>apply_settings()</code> runs 300 ms later and takes the values from that table. It doesn&#39;t ask the camera for them with <code>ax_parameter_get()</code>: if the camera is just sending the app the next change, the camera waits for the app and the app for the camera, and both stand still for 20 seconds. The app only calls <code>ax_parameter_get()</code> at its start, in <code>watch_setting()</code>.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Double blink.</strong> Make each pulse two short flashes: a sequence of four states.</li>
