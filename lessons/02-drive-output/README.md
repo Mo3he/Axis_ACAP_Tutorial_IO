@@ -127,6 +127,9 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
+> [!NOTE]
+> Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new `Settings:` line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.
+
 The lamp turns on, the port's state on the web page changes, and the log says `Output 2: active`. Set `Active` back to `no` to turn it off.
 
 Then let it blink by itself: set `PulseEverySeconds` to `3`. Every three seconds the output flips for half a second:

@@ -28,6 +28,7 @@ typedef struct {
     AXParameter* params;
     AXEventHandler* events;
     guint subscription;
+    int new_input;           // the setting: its newest value
     int input;               // the input to log, numbered from 1 as on the web page; 0 = none yet
     int states[MAX_PORTS];   // last state of each port: -1 unknown, 0 inactive, 1 active
     gint apply_pending;
@@ -95,18 +96,10 @@ static gboolean subscribe(App* app) {
 
 // --- Settings (Foundations 2) -------------------------------------------------
 
-static int get_int(App* app, const char* name, int fallback) {
-    g_autofree gchar* value = NULL;
-    if (!ax_parameter_get(app->params, name, &value, NULL)) {
-        return fallback;
-    }
-    return atoi(value);
-}
-
 static gboolean apply_settings(gpointer user_data) {
     App* app = user_data;
     g_atomic_int_set(&app->apply_pending, 0);
-    int input = CLAMP(get_int(app, "InputPort", 1), 1, MAX_PORTS);
+    int input = CLAMP(app->new_input, 1, MAX_PORTS);
     if (input == app->input) {
         return G_SOURCE_REMOVE;
     }
@@ -116,12 +109,12 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter: only schedule the work, for a moment later, once
+// Runs inside axparameter: only keep the value and schedule the work, for a moment later, once
 // the camera has reported every changed setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
-    App* app = user_data;
+    (void)name;  // there is only one setting
+    App* app       = user_data;
+    app->new_input = atoi(value ? value : "");
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
@@ -149,13 +142,21 @@ int main(void) {
         syslog(LOG_ERR, "Could not watch InputPort: %s", error->message);
         return EXIT_FAILURE;
     }
+    // Read the setting once, here. From now on the camera sends the changes. Asking
+    // again later can go wrong: if the camera is just sending a change, the app and
+    // the camera wait for each other for 20 seconds.
+    g_autofree gchar* first = NULL;
+    app.new_input           = 1;
+    if (ax_parameter_get(app.params, "InputPort", &first, NULL)) {
+        app.new_input = atoi(first);
+    }
     app.events = ax_event_handler_new();
     if (!subscribe(&app)) {
         return EXIT_FAILURE;
     }
 
     // The input event is stateful, so the camera can tell a new subscriber the
-    // current state of every input. Give it a moment, then read the setting
+    // current state of every input. Give it a moment, then apply the setting
     // and log the input's state.
     g_timeout_add_seconds(2, apply_settings, &app);
 

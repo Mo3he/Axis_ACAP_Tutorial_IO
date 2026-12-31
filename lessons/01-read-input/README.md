@@ -125,6 +125,9 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
+> [!NOTE]
+> Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new `Settings:` line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.
+
 The app logs `Settings: InputPort=2` and the new input's state at once, without a restart.
 
 ## How the code works

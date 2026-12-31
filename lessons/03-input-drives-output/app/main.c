@@ -18,6 +18,7 @@
 #include <glib.h>
 #include <jansson.h>
 #include <stdlib.h>
+#include <string.h>
 #include <syslog.h>
 
 #define APP_NAME "io_link"
@@ -31,6 +32,7 @@ static const char* MODE_NAMES[] = {"follow", "invert", "pulse"};
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     AXEventHandler* events;
     guint subscription;
     CURL* curl;
@@ -295,6 +297,7 @@ static gboolean subscribe(App* app) {
 
 // --- Settings (Foundations 2) -------------------------------------------------
 
+// Asks the camera for a setting. Only at the start (lesson 2).
 static gchar* get_param(App* app, const char* name) {
     gchar* value = NULL;
     if (!ax_parameter_get(app->params, name, &value, NULL)) {
@@ -303,19 +306,24 @@ static gchar* get_param(App* app, const char* name) {
     return value;
 }
 
+// The newest value of a setting, as the camera sent it.
+static const gchar* get_setting(App* app, const char* name) {
+    const gchar* value = g_hash_table_lookup(app->settings, name);
+    return value ? value : "";
+}
+
 static int get_int(App* app, const char* name) {
-    g_autofree gchar* value = get_param(app, name);
-    return atoi(value);
+    return atoi(get_setting(app, name));
 }
 
 static gboolean apply_settings(gpointer user_data) {
     App* app = user_data;
     g_atomic_int_set(&app->apply_pending, 0);
-    g_autofree gchar* mode_text = get_param(app, "Mode");
-    int input                   = CLAMP(get_int(app, "InputPort"), 1, 64);
-    int output                  = CLAMP(get_int(app, "OutputPort"), 1, 64);
-    int pulse_ms                = CLAMP(get_int(app, "PulseMs"), 100, 60000);
-    Mode mode                   = MODE_FOLLOW;
+    const gchar* mode_text = get_setting(app, "Mode");
+    int input              = CLAMP(get_int(app, "InputPort"), 1, 64);
+    int output             = CLAMP(get_int(app, "OutputPort"), 1, 64);
+    int pulse_ms           = CLAMP(get_int(app, "PulseMs"), 100, 60000);
+    Mode mode              = MODE_FOLLOW;
     for (Mode m = MODE_FOLLOW; m <= MODE_PULSE; m++) {
         if (g_strcmp0(mode_text, MODE_NAMES[m]) == 0) {
             mode = m;
@@ -340,12 +348,14 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter: only schedule the work, for a moment later, once
+// Runs inside axparameter: only keep the value and schedule the work, for a moment later, once
 // the camera has reported every changed setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     App* app = user_data;
+    // Keep the new value (lesson 2). The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
     }
@@ -367,6 +377,7 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
+    app.settings           = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     const char* settings[] = {"InputPort", "OutputPort", "Mode", "PulseMs"};
     for (size_t i = 0; i < G_N_ELEMENTS(settings); i++) {
         if (!ax_parameter_register_callback(app.params, settings[i], on_param_changed, &app,
@@ -374,6 +385,7 @@ int main(void) {
             syslog(LOG_ERR, "Could not watch %s: %s", settings[i], error->message);
             return EXIT_FAILURE;
         }
+        g_hash_table_replace(app.settings, g_strdup(settings[i]), get_param(&app, settings[i]));
     }
 
     app.credentials = get_vapix_credentials();
@@ -406,6 +418,7 @@ int main(void) {
     curl_global_cleanup();
     g_free(app.credentials);
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

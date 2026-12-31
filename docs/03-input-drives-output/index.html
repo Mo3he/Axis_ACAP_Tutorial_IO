@@ -182,7 +182,9 @@ cam.sh set io_link Mode pulse</code></pre></div>
   --data-urlencode root.io_link.Mode=invert
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=pulse</code></pre></div>
-</div></div><p>With <code>invert</code>, the light is on until you press the button. This log is from <code>invert</code> mode:</p>
+</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div>
+<p>With <code>invert</code>, the light is on until you press the button. This log is from <code>invert</code> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=invert PulseMs=1000
 io_link[257686]: Input 1: inactive -&gt; output 2: active
 io_link[257686]: Input 1: active -&gt; output 2: inactive
