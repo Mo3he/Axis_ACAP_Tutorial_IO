@@ -143,7 +143,8 @@ app --HTTP POST 127.0.0.12/axis-cgi/io/portmanagement.cgi--&gt; camera --&gt; re
   &quot;http://$CAM/axis-cgi/io/portmanagement.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getPorts&quot;}&#39;</code></pre></div>
 <p>Find the port with <code>&quot;direction&quot;:&nbsp;&quot;output&quot;</code>. Port 2 on the web page is <code>&quot;port&quot;:&nbsp;&quot;1&quot;</code> here.</p>
-</div></div><div class="callout warning"><strong>Warning</strong><p>An output can switch real equipment. Check what is connected before you run the app, and don&#39;t use a door lock or a siren while you learn.</p>
+</div></div>
+<div class="callout warning"><strong>Warning</strong><p>An output can switch real equipment. Check what is connected before you run the app, and don&#39;t use a door lock or a siren while you learn.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then go to this lesson&#39;s folder, and build, install and start the app. <code>cam.sh</code> is the helper script from the setup lessons; the curl tab does the same without it.</p>
@@ -160,7 +161,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=io_output&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_output</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>On our camera:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_output[254817]: Got a VAPIX account from the camera
 io_output[254817]: Settings: OutputPort=2 Active=no PulseEverySeconds=0 PulseMs=500
@@ -169,14 +171,16 @@ io_output[254817]: Output 2: inactive</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_output Active yes</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_output.Active=yes</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
 </div>
 <p>The lamp turns on, the port&#39;s state on the web page changes, and the log says <code>Output&nbsp;2:&nbsp;active</code>. Set <code>Active</code> back to <code>no</code> to turn it off.</p>
 <p>Then let it blink by itself: set <code>PulseEverySeconds</code> to <code>3</code>. Every three seconds the output flips for half a second:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_output PulseEverySeconds 3</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_output.PulseEverySeconds=3</code></pre></div>
-</div></div><p>The log shows:</p>
+</div></div>
+<p>The log shows:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_output[254817]: Settings: OutputPort=2 Active=no PulseEverySeconds=3 PulseMs=500
 io_output[254817]: Output 2: inactive
 io_output[254817]: Output 2: pulse of 500 ms
@@ -248,32 +252,40 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build it. Install and start it the same way as above, with the package from the <code>exercise</code> folder:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IO/lessons/02-drive-output/exercise
 ./build.sh</code></pre></div>
-<!-- exercise-steps --><ol>
+<!-- exercise-steps -->
+<ol>
 <li><p><code>app/manifest.json</code>: After acapPackageConf, add resources.dbus.requiredMethods with the one D-Bus method the app may call: com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials.</p>
-<details><summary>Hint</summary><p>resources sits next to acapPackageConf, at the top level. requiredMethods is a list of strings.</p>
+<details><summary>Hint</summary>
+<p>resources sits next to acapPackageConf, at the top level. requiredMethods is a list of strings.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Call GetCredentials with g_dbus_connection_call_sync(): service com.axis.HTTPConf1, object /com/axis/HTTPConf1/VAPIXServiceAccounts1, interface com.axis.HTTPConf1.VAPIXServiceAccounts1, with the account name VAPIX_ACCOUNT as a (s) tuple, and a (s) reply. Then delete the line under this TODO.</p>
-<details><summary>Hint</summary><p>g_variant_new(&quot;(s)&quot;, VAPIX_ACCOUNT) makes the argument and G_VARIANT_TYPE(&quot;(s)&quot;) says what the reply holds. Use G_DBUS_CALL_FLAGS_NONE, -1 for the default timeout, NULL for no cancellable, and &amp;error.</p>
+<details><summary>Hint</summary>
+<p>g_variant_new(&quot;(s)&quot;, VAPIX_ACCOUNT) makes the argument and G_VARIANT_TYPE(&quot;(s)&quot;) says what the reply holds. Use G_DBUS_CALL_FLAGS_NONE, -1 for the default timeout, NULL for no cancellable, and &amp;error.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Log in with the app&#39;s account: CURLOPT_USERPWD with app-&gt;credentials, and basic authentication, each checked like the options around them.</p>
-<details><summary>Hint</summary><p>CURLOPT_HTTPAUTH takes a long: (long)CURLAUTH_BASIC. app-&gt;credentials is already &quot;user:password&quot;, the form CURLOPT_USERPWD wants.</p>
+<details><summary>Hint</summary>
+<p>CURLOPT_HTTPAUTH takes a long: (long)CURLAUTH_BASIC. app-&gt;credentials is already &quot;user:password&quot;, the form CURLOPT_USERPWD wants.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: The API answers 200 even when it refuses. When the reply has an &quot;error&quot;, log the reply&#39;s method and the error&#39;s message and code, and return no data.</p>
-<details><summary>Hint</summary><p>Read them with json_object_get(), then json_string_value() or json_integer_value(). It is one more else if, between &quot;not JSON&quot; and the else that takes &quot;data&quot;.</p>
+<details><summary>Hint</summary>
+<p>Read them with json_object_get(), then json_string_value() or json_integer_value(). It is one more else if, between &quot;not JSON&quot; and the else that takes &quot;data&quot;.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Active is the opposite of the port&#39;s normal state: set app-&gt;off_state to the normal state (&quot;closed&quot; or &quot;open&quot;), and app-&gt;on_state to the other one.</p>
-<details><summary>Hint</summary><p>normal is the port&#39;s normalState from getPorts. Store string literals: the pointers must stay valid after data is freed.</p>
+<details><summary>Hint</summary>
+<p>normal is the port&#39;s normalState from getPorts. Store string literals: the pointers must stay valid after data is freed.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Build the setPorts request with json_pack(): apiVersion &quot;1.0&quot;, method &quot;setPorts&quot;, and params with ports, a list of one object: port id and state, on_state when active, else off_state.</p>
-<details><summary>Hint</summary><p>getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings.</p>
+<details><summary>Hint</summary>
+<p>getPorts in find_output() shows the outer part. In a json_pack() format, [...] is a list, and {s:s, s:s} an object with two strings.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps -->
+<p>Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IO/tree/main/lessons/02-drive-output/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -290,17 +302,27 @@ curl_easy_perform(app-&gt;curl);</code></pre></div>
 &lt;paste the log lines&gt;</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not get a VAPIX account</code></summary><p>If the message ends in <code>InvalidParameterValue: Invalid input parameter value</code>, the account name is refused: <code>VAPIX_ACCOUNT</code> may only have letters, digits and dashes, no underscore.</p>
+<summary><code>Could not get a VAPIX account</code></summary>
+<p>If the message ends in <code>InvalidParameterValue: Invalid input parameter value</code>, the account name is refused: <code>VAPIX_ACCOUNT</code> may only have letters, digits and dashes, no underscore.</p>
 <p>Otherwise, the Axis device has no VAPIX service accounts: they came with AXIS OS 11.9. Update its AXIS OS. The manifest must also list the D-Bus method, and have no <code>user</code> field: the accounts are only for apps that run as their own, dynamic user.</p>
-</details><details>
-<summary><code>Port 2 is not an output</code> or <code>The camera has no I/O port 2</code></summary><p>The port is an input, or the camera has no port 2. Set <code>OutputPort</code> to an output (<code>getPorts</code> above lists them), or, on a camera whose ports can be both, make it an output in <strong>System -&gt; Accessories -&gt; I/O ports</strong>. Then change a setting or restart the app: it checks the port when its settings change.</p>
-</details><details>
-<summary><code>VAPIX request failed: Couldn't connect to server</code> or <code>Timeout was reached</code></summary><p>The app can&#39;t reach <code>127.0.0.12</code>. If the camera uses a proxy (<strong>System -&gt; Network -&gt; Global proxies</strong>), add <code>127.0.0.12</code> to its <strong>No proxy</strong> list.</p>
-</details><details>
-<summary>The log says <code>active</code>, but the lamp stays off</summary><p>Check the wiring and the lamp&#39;s own power supply, and the port&#39;s state on the web page. If the lamp is on while the log says <code>inactive</code>, the port&#39;s <strong>Normal state</strong> is the wrong way round.</p>
-</details><details>
-<summary><code>VAPIX refused setStateSequence</code></summary><p>A pulse was asked for while the last one still ran. Make each pulse, <code>PulseMs</code>, shorter than the time between pulses, <code>PulseEverySeconds</code>.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+</details>
+<details>
+<summary><code>Port 2 is not an output</code> or <code>The camera has no I/O port 2</code></summary>
+<p>The port is an input, or the camera has no port 2. Set <code>OutputPort</code> to an output (<code>getPorts</code> above lists them), or, on a camera whose ports can be both, make it an output in <strong>System -&gt; Accessories -&gt; I/O ports</strong>. Then change a setting or restart the app: it checks the port when its settings change.</p>
+</details>
+<details>
+<summary><code>VAPIX request failed: Couldn't connect to server</code> or <code>Timeout was reached</code></summary>
+<p>The app can&#39;t reach <code>127.0.0.12</code>. If the camera uses a proxy (<strong>System -&gt; Network -&gt; Global proxies</strong>), add <code>127.0.0.12</code> to its <strong>No proxy</strong> list.</p>
+</details>
+<details>
+<summary>The log says <code>active</code>, but the lamp stays off</summary>
+<p>Check the wiring and the lamp&#39;s own power supply, and the port&#39;s state on the web page. If the lamp is on while the log says <code>inactive</code>, the port&#39;s <strong>Normal state</strong> is the wrong way round.</p>
+</details>
+<details>
+<summary><code>VAPIX refused setStateSequence</code></summary>
+<p>A pulse was asked for while the last one still ran. Make each pulse, <code>PulseMs</code>, shorter than the time between pulses, <code>PulseEverySeconds</code>.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vapix" target="_blank" rel="noopener"><code>vapix</code></a>: a VAPIX service account from D-Bus, and a request with libcurl and Jansson.</li>

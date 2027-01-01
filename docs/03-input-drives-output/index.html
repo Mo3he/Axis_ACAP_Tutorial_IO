@@ -167,7 +167,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=io_link&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_link</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>At the start, the app puts the output in step with the input. On our camera:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Got a VAPIX account from the camera
 io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=follow PulseMs=1000
@@ -182,7 +183,8 @@ cam.sh set io_link Mode pulse</code></pre></div>
   --data-urlencode root.io_link.Mode=invert
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_link.Mode=pulse</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
 </div>
 <p>With <code>invert</code>, the light is on until you press the button. This log is from <code>invert</code> mode:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_link[257686]: Settings: InputPort=1 OutputPort=2 Mode=invert PulseMs=1000
@@ -243,14 +245,22 @@ case MODE_INVERT: {
 &lt;paste the log lines&gt;</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Port 1 is not an input</code> or <code>Port 2 is not an output</code></summary><p>Check the ports&#39; directions in <strong>System -&gt; Accessories -&gt; I/O ports</strong>, and <code>InputPort</code> and <code>OutputPort</code> with <code>cam.sh&nbsp;params&nbsp;io_link</code>.</p>
-</details><details>
-<summary><code>Could not get a VAPIX account</code></summary><p>See <a href="../02-drive-output/#if-something-goes-wrong">lesson 2</a>. This app&#39;s account is <code>io-link</code>: letters, digits and dashes only.</p>
-</details><details>
-<summary>The output flickers on and off by itself</summary><p>The output is wired back to the input, so in <code>invert</code> mode each change causes the next. Use another output, or <code>follow</code>.</p>
-</details><details>
-<summary>The output sometimes does what lesson 2's settings say</summary><p>Lesson 2&#39;s app still runs. Stop it with <code>cam.sh&nbsp;stop&nbsp;io_output</code>. Rules in <strong>System -&gt; Events -&gt; Rules</strong> that switch the same output also interfere.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Port 1 is not an input</code> or <code>Port 2 is not an output</code></summary>
+<p>Check the ports&#39; directions in <strong>System -&gt; Accessories -&gt; I/O ports</strong>, and <code>InputPort</code> and <code>OutputPort</code> with <code>cam.sh&nbsp;params&nbsp;io_link</code>.</p>
+</details>
+<details>
+<summary><code>Could not get a VAPIX account</code></summary>
+<p>See <a href="../02-drive-output/#if-something-goes-wrong">lesson 2</a>. This app&#39;s account is <code>io-link</code>: letters, digits and dashes only.</p>
+</details>
+<details>
+<summary>The output flickers on and off by itself</summary>
+<p>The output is wired back to the input, so in <code>invert</code> mode each change causes the next. Use another output, or <code>follow</code>.</p>
+</details>
+<details>
+<summary>The output sometimes does what lesson 2's settings say</summary>
+<p>Lesson 2&#39;s app still runs. Stop it with <code>cam.sh&nbsp;stop&nbsp;io_output</code>. Rules in <strong>System -&gt; Events -&gt; Rules</strong> that switch the same output also interfere.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent/subscribe_to_events" target="_blank" rel="noopener"><code>axevent/subscribe_to_events</code></a>: subscribing to the camera&#39;s events.</li>

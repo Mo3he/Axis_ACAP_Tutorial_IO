@@ -118,7 +118,8 @@
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: application/json&#39; \
   &quot;http://$CAM/axis-cgi/io/portmanagement.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;setPorts&quot;,&quot;params&quot;:{&quot;ports&quot;:[{&quot;port&quot;:&quot;0&quot;,&quot;normalState&quot;:&quot;open&quot;}]}}&#39;</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Some Axis devices also have <strong>supervised</strong> inputs. With two resistors at the contact, the device can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, <strong>Supervised input port</strong>, with more states. This lesson uses the plain one.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>Some Axis devices also have <strong>supervised</strong> inputs. With two resistors at the contact, the device can tell a cut or a shorted cable from an open or closed contact, so nobody can defeat a door contact by cutting its wire. Those inputs send their own event, <strong>Supervised input port</strong>, with more states. This lesson uses the plain one.</p>
 </div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. If you haven&#39;t cloned the lessons yet, run <code>git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IO.git</code> in <code>~/acap</code>. Then go to this lesson&#39;s folder, and build, install and start the app. <code>cam.sh</code> is the helper script from the setup lessons; the curl tab does the same without it.</p>
@@ -135,7 +136,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=io_input&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i io_input</code></pre></div>
-</div></div><p>On a 32-bit Axis device, build with <code>ARCH=armv7hf&nbsp;./build.sh</code> and install the <code>_armv7hf.eap</code> package instead (<code>cam.sh&nbsp;info</code> shows the architecture).</p>
+</div></div>
+<p>On a 32-bit Axis device, build with <code>ARCH=armv7hf&nbsp;./build.sh</code> and install the <code>_armv7hf.eap</code> package instead (<code>cam.sh&nbsp;info</code> shows the architecture).</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>Two seconds after the start, the app logs its setting and the input&#39;s state. On our camera:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>io_input[252225]: Settings: InputPort=1
@@ -147,7 +149,8 @@ io_input[252225]: Input 1: inactive</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set io_input InputPort 2</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.io_input.InputPort=2</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
 </div>
 <p>The app logs <code>Settings:&nbsp;InputPort=2</code> and the new input&#39;s state at once, without a restart.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
@@ -209,14 +212,22 @@ ax_event_handler_subscribe(app-&gt;events, set, &amp;app-&gt;subscription, on_in
 &lt;paste the log lines&gt;</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The log says <code>Input 1: no state yet</code></summary><p>No input event has come for this port yet. Check in <strong>System -&gt; Accessories -&gt; I/O ports</strong> that the port is an <strong>input</strong>: an output sends another event, <strong>Digital output port</strong>, which this app doesn&#39;t listen to. Then change the input once; the state shows at the first change.</p>
-</details><details>
-<summary>The state on the web page changes, but the app logs nothing</summary><p><code>InputPort</code> is another port. The web page&#39;s <strong>Port 1</strong> is <code>InputPort</code> 1. See the setting with <code>cam.sh&nbsp;params&nbsp;io_input</code>.</p>
-</details><details>
-<summary>Active and inactive are the wrong way round</summary><p>The port&#39;s <strong>Normal state</strong> doesn&#39;t match your contact. Change it in <strong>System -&gt; Accessories -&gt; I/O ports</strong>; the app needs no change.</p>
-</details><details>
-<summary>One press gives several lines</summary><p>Mechanical contacts bounce: for a few milliseconds they open and close several times. The camera reports what it sees. An app that counts presses waits until the input has been steady for, say, 50 ms; that&#39;s a good exercise for lesson 3.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary>The log says <code>Input 1: no state yet</code></summary>
+<p>No input event has come for this port yet. Check in <strong>System -&gt; Accessories -&gt; I/O ports</strong> that the port is an <strong>input</strong>: an output sends another event, <strong>Digital output port</strong>, which this app doesn&#39;t listen to. Then change the input once; the state shows at the first change.</p>
+</details>
+<details>
+<summary>The state on the web page changes, but the app logs nothing</summary>
+<p><code>InputPort</code> is another port. The web page&#39;s <strong>Port 1</strong> is <code>InputPort</code> 1. See the setting with <code>cam.sh&nbsp;params&nbsp;io_input</code>.</p>
+</details>
+<details>
+<summary>Active and inactive are the wrong way round</summary>
+<p>The port&#39;s <strong>Normal state</strong> doesn&#39;t match your contact. Change it in <strong>System -&gt; Accessories -&gt; I/O ports</strong>; the app needs no change.</p>
+</details>
+<details>
+<summary>One press gives several lines</summary>
+<p>Mechanical contacts bounce: for a few milliseconds they open and close several times. The camera reports what it sees. An app that counts presses waits until the input has been steady for, say, 50 ms; that&#39;s a good exercise for lesson 3.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent/subscribe_to_events" target="_blank" rel="noopener"><code>axevent/subscribe_to_events</code></a>: subscribing to several of the camera&#39;s events, including the manual trigger, which works like an input.</li>
